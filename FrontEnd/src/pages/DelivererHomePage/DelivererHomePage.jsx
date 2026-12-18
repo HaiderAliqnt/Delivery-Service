@@ -1,88 +1,114 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import StoreButton from '../../components/StoreButton/StoreButton';
-import NavBar from '../../components/NavBar/NavBar';
-import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
-import { setAvailability } from "../../api/deliverer";
-import './DelivererHomePage.css'; // Shares styles with HomePage
+import BottomNav from '../../components/BottomNav/BottomNav';
+import shopIcon from '../../assets/figma/shop_icon.png';
 import { getRole, setRole } from '../../utils/auth.js';
+import '../HomePage/HomePage.css';
+import './DelivererHomePage.css';
 
-
-const ZONES = ['GEN. STORE', 'MAIN GATE', 'CAFE', 'OUTSIDE GIK'];
+const ZONES = [
+  { label: 'Gen Store', value: 'GEN. STORE' },
+  { label: 'Main Gate', value: 'MAIN GATE' },
+  { label: 'Cafe', value: 'CAFE' },
+  { label: 'Outside GIK', value: 'OUTSIDE GIK' },
+  { label: 'Tahir Khan', value: 'TAHIR KHAN' },
+];
 
 function DelivererHomePage() {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  setRole("deliverer"); 
+  setRole('deliverer');
 
-  const handleZoneClick = async (location) => {
-    // setLoading(true);
-    // setError(null);
-    // try {
-    //   await setAvailability({ status: 'available', current_hostel: zone });
-    //   navigate('/deliver/feed');
-    // } catch {
-    //   setError('SOMETHING WENT WRONG. TRY AGAIN.');
-    // } finally {
-    //   setLoading(false);
-    // }
+  const activeZone = ZONES[activeIndex];
 
+  const handlePrev = () => {
+    setActiveIndex((prev) => (prev - 1 + ZONES.length) % ZONES.length);
+  };
+
+  const handleNext = () => {
+    setActiveIndex((prev) => (prev + 1) % ZONES.length);
+  };
+
+  const handleZoneClick = () => {
     const userRole = getRole();
-    if(userRole == "deliverer"){
-      navigate(`/browse/orders?location=${encodeURIComponent(location)}`)
+    if (userRole === 'deliverer') {
+      navigate(`/browse/orders?location=${encodeURIComponent(activeZone.value)}`);
     }
   };
 
-  if (loading) return <LoadingPixel />;
-  if (error) return <div className="error-panel">{error}</div>;
-
   return (
-    <div className="page-container">
-      <NavBar title="" />
-      
-      <div className="home-content">
-        <h1 className="home-greeting">
-          HI, lets <span className="highlight-deliver">deliver</span>
-        </h1>
+    <div className="figma-screen home-screen">
+      <h1 className="figma-heading home-screen__heading">
+        Where are we hanging out today ?
+      </h1>
 
-        <p className="section-label">WHERE ARE YOU?</p>
+      <div className="home-carousel">
+        <button
+          type="button"
+          className="home-carousel__card"
+          onClick={handleZoneClick}
+        >
+          <img
+            src={shopIcon}
+            alt={activeZone.label}
+            className="home-carousel__img"
+          />
+          <span className="home-carousel__label">{activeZone.label}</span>
+        </button>
 
-        <div className="store-list">
-          {ZONES.map((zone) => (
-            <StoreButton
-              key={zone}
-              label={zone}
-              onClick={() => handleZoneClick(zone)}
-            />
-          ))}
-        </div>
-
-        <div className="home-divider" />
-        <div className="mode-toggle-container">
+        <div className="home-carousel__controls">
           <button
-            className='mode-toggle-button'
-            onClick={()=>{
-              navigate("/myOpenDeliveries")
-            }}
+            type="button"
+            className="home-carousel__arrow"
+            onClick={handlePrev}
+            aria-label="Previous location"
           >
-            DELIVERIES
+            ←
           </button>
+
+          <div className="home-carousel__dots" role="tablist" aria-label="Locations">
+            {ZONES.map((zone, idx) => (
+              <button
+                key={zone.value}
+                type="button"
+                className={`home-carousel__dot ${idx === activeIndex ? 'home-carousel__dot--active' : ''}`}
+                onClick={() => setActiveIndex(idx)}
+                aria-label={`Select ${zone.label}`}
+                aria-selected={idx === activeIndex}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="home-carousel__arrow"
+            onClick={handleNext}
+            aria-label="Next location"
+          >
+            →
+          </button>
+        </div>
       </div>
 
-
-
-        <div className="mode-toggle-container">
-          <p className="mode-toggle-title">I WANT TO</p>
-          <button
-            className="mode-toggle-button"
-            onClick={() => navigate('/home')}
-          >
-            ORDER
-          </button>
-        </div>
+      <div className="home-screen__quick-actions">
+        <button
+          type="button"
+          className="home-screen__pill-btn"
+          onClick={() => navigate('/myOpenDeliveries')}
+        >
+          My Deliveries
+        </button>
+        <button
+          type="button"
+          className="home-screen__pill-btn"
+          onClick={() => navigate('/home')}
+        >
+          Order Mode
+        </button>
       </div>
+
+      <BottomNav />
     </div>
   );
 }

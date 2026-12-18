@@ -1,75 +1,74 @@
-#Sign-up-container{
-    height: 100vh;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background-color: #741B1B ;
+.signup-screen {
+  background: linear-gradient(180deg, #b93333 78.36%, #531717 100%);
+  padding: 104px 24px 48px;
 }
 
-#signup-page{
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    padding: 24px;
+.signup-screen__title {
+  font-family: var(--font-family);
+  font-size: 96px;
+  line-height: 1;
+  font-weight: 400;
+  color: #ffffff;
+  text-align: center;
+  margin: 0 0 88px;
 }
 
-#signup-text{
-    font-family: "Jersey 25", monospace;
-    align-self: center;
-    font-size: 4rem;
-    color: white;
-    margin: 0 0 32px 0;
+.signup-screen__form {
+  width: 100%;
+  max-width: 313px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
 }
 
-#signup-text-boxes{
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    align-items: center;
-    width: 100%;
-    margin-bottom: 0px;
+.signup-screen__input {
+  width: 100%;
+  height: 60px;
+  background-color: #ffffff;
+  color: #151515;
+  border: none;
+  border-radius: 20px;
+  padding: 0 24px;
+  font-family: var(--font-family);
+  font-size: 22px;
+  outline: none;
 }
 
-.user-signup-details{
-    height: 60px;
-    width: 100%;
-    margin-bottom: 30px;
-    padding: 0 16px;
-    border: 2px solid #151515 ;
-    border-radius: 12px;
-    background-color:#151515;
-    color: white;
-    font-family: "Jersey 25", monospace;
-    font-size: 1.5rem;
-    box-sizing: border-box;
+.signup-screen__input::placeholder {
+  color: #151515;
+  opacity: 0.75;
 }
 
-.user-signup-details::placeholder {
-    color: var(--text-primary, white);
+.signup-screen__enter-btn {
+  width: 111px;
+  height: 41px;
+  background-color: #151515;
+  color: #ffffff;
+  border: none;
+  border-radius: 15px;
+  font-family: var(--font-family);
+  font-size: 20px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: transform 0.12s ease, background-color 0.15s ease;
 }
 
-#sigunp-enter-button-container{
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.signup-screen__enter-btn:hover {
+  background-color: #292929;
 }
 
-#sign-up-enter-button{
-    height: 60px;
-    width: 60%;
-    background-color: var(--accent);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-family: "Jersey 25", monospace;
-    font-size: 2rem;
-    cursor: pointer;
-    text-transform: uppercase;
-    background-color: #151515;
+.signup-screen__enter-btn:active {
+  transform: scale(0.96);
+}
+
+.signup-screen__back-link {
+  margin-top: 28px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.signup-screen__back-link:hover {
+  text-decoration: underline;
 }

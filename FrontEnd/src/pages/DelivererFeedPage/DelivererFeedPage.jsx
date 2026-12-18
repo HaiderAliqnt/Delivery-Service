@@ -1,223 +1,104 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-
-import NavBar from '../../components/NavBar/NavBar';
+import BottomNav from '../../components/BottomNav/BottomNav';
 import OrderCard from '../../components/OrderCard/OrderCard';
 import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
-
-import {
-  getFeed,
-  getAvailableBatches
-} from "../../api/deliverer.js";
-
-import "../ErrorPanel/ErrorPanel.css";
+import avatarImg from '../../assets/figma/avatar.png';
+import { getFeed, getAvailableBatches } from '../../api/deliverer.js';
+import { storeOrderID } from '../../utils/auth';
+import '../ErrorPanel/ErrorPanel.css';
 import './DelivererFeedPage.css';
 
-import { storeOrderID } from '../../utils/auth';
-
-
 function DelivererFeedPage() {
-
   const navigate = useNavigate();
-
   const [orders, setOrders] = useState([]);
   const [batches, setBatches] = useState([]);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
   const [searchParams] = useSearchParams();
-
-  const location = searchParams.get("location");
-
-
-
+  const location = searchParams.get('location') || 'GEN. STORE';
 
   useEffect(() => {
-
-    if (!location) {
-      setOrders([]);
-      setBatches([]);
-      return;
-    }
-
     let isActive = true;
-
     setLoading(true);
     setError(null);
 
     const fetchFeed = async () => {
-
       try {
-
-        // FETCH SINGLE ORDERS
         const ordersData = await getFeed(location);
-
-        // FETCH BATCHES
         const batchesData = await getAvailableBatches();
-
-        console.log("BATCHES:", batchesData);
-
         if (isActive) {
-
-          setOrders(ordersData);
-
-          // IMPORTANT
-          setBatches(batchesData.batches || []);
-
+          setOrders(Array.isArray(ordersData) ? ordersData : []);
+          setBatches(batchesData?.batches || []);
           setLoading(false);
         }
-
       } catch (err) {
-
         console.error(err);
-
         if (isActive) {
-
-          setError("FAILED TO LOAD RECENT ORDERS.");
-
+          setError('FAILED TO LOAD RECENT ORDERS.');
           setLoading(false);
         }
       }
     };
 
-    // INITIAL FETCH
     fetchFeed();
-
-    // AUTO REFRESH
-    const interval = setInterval(
-      fetchFeed,
-      5000
-    );
-
+    const interval = setInterval(fetchFeed, 5000);
     return () => {
-
       isActive = false;
-
       clearInterval(interval);
     };
-
   }, [location]);
 
-
-
-
   const handleClaim = (orderId) => {
-
     storeOrderID(orderId);
-
     navigate(`/order-confirmation/${orderId}`);
   };
 
-
-
-
-  const handleViewBatch = (batchId) => {
-
-    navigate(`/batch/${batchId}`);
-  };
-
-
   return (
+    <div className="figma-screen feed-screen">
+      <h1 className="figma-heading feed-screen__title">
+        Available<br />orders
+      </h1>
 
-    <div className="page-container">
+      <div className="feed-screen__list">
+        {loading && orders.length === 0 && batches.length === 0 && <LoadingPixel />}
 
-      <NavBar title="FEED" />
+        {error && <div className="error-panel">{error}</div>}
 
-      <div className="feed-content">
+        {!error &&
+          orders.map((order) => (
+            <OrderCard
+              key={order.order_id}
+              order={order}
+              onClaim={() => handleClaim(order.order_id)}
+            />
+          ))}
 
-
-        <p className="section-label">
-          AVAILABLE BATCHES
-        </p>
-
-        {loading && batches.length === 0 && (
-          <LoadingPixel />
-        )}
-
-        {!loading && batches.length === 0 && (
-          <p className="muted-text">
-            NO BATCHES AVAILABLE
-          </p>
-        )}
-
-        {!error && batches.length > 0 && (
-
-          <div className="feed-list">
-
-            {batches.map((batch) => (
-
-              <div
-                key={batch.batch_id}
-                className="order-card"
-              >
-
-                <p>
-                  GROUP: {batch.groupname}
-                </p>
-
-                <p>
-                  TOTAL: Rs {batch.total_price}
-                </p>
-
-                <p>
-                  STATUS: {batch.status}
-                </p>
-
-                <button
-                  onClick={() =>
-                    handleViewBatch(batch.batch_id)
-                  }
-                >
-                  VIEW BATCH
-                </button>
-
+        {!error &&
+          batches.map((batch) => (
+            <button
+              key={`batch-${batch.batch_id}`}
+              type="button"
+              className="figma-order-card"
+              onClick={() => navigate(`/batch/${batch.batch_id}`)}
+            >
+              <div className="figma-order-card__info">
+                <span className="figma-order-card__id">BATCH #{batch.batch_id}</span>
+                <span className="figma-order-card__meta">Rs {batch.total_price}</span>
+                <span className="figma-order-card__meta">{batch.groupname}</span>
               </div>
-            ))}
+              <div className="figma-order-card__avatar-wrap">
+                <img src={avatarImg} alt="Batch" className="figma-order-card__avatar" />
+              </div>
+            </button>
+          ))}
 
-          </div>
+        {!loading && !error && orders.length === 0 && batches.length === 0 && (
+          <p className="feed-screen__empty">No open orders for {location} yet</p>
         )}
-
-
-        <p className="section-label">
-          AVAILABLE ORDERS
-        </p>
-
-        {loading && orders.length === 0 && (
-          <LoadingPixel />
-        )}
-
-        {error && (
-          <div className="error-panel">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && orders.length === 0 && (
-          <p className="muted-text">
-            NO OPEN ORDERS YET
-          </p>
-        )}
-
-        {!error && orders.length > 0 && (
-
-          <div className="feed-list">
-
-            {orders.map((order) => (
-
-              <OrderCard
-                key={order.order_id}
-                order={order}
-                onClaim={() =>
-                  handleClaim(order.order_id)
-                }
-              />
-            ))}
-
-          </div>
-        )}
-
       </div>
+
+      <BottomNav />
     </div>
   );
 }

@@ -1,15 +1,14 @@
-import React, { useEffect, useState } from "react";
-import NavBar from "../../components/NavBar/NavBar";
-import { useNavigate } from "react-router-dom";
-import { getStatus } from "../../api/orders";
-import { getOrderID, getStore } from "../../utils/auth";
-import "./SearchingPage.css";
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import BottomNav from '../../components/BottomNav/BottomNav';
+import mascot from '../../assets/figma/mascot.png';
+import { getStatus } from '../../api/orders';
+import { getOrderID } from '../../utils/auth';
+import './SearchingPage.css';
 
 export default function SearchingPage() {
   const navigate = useNavigate();
   const orderId = getOrderID();
-  const store = getStore() || "GEN. STORE";
-
   const [order, setOrder] = useState(null);
 
   useEffect(() => {
@@ -19,39 +18,44 @@ export default function SearchingPage() {
       try {
         const data = await getStatus(orderId);
         const orderData = data?.order_status ?? data;
-
         setOrder(orderData);
 
-        
-        if (orderData.status === "claimed") {
-          navigate("/order/assigned");
+        if (orderData?.status === 'claimed') {
+          navigate('/order/assigned');
+        } else if (orderData?.status === 'picked_up') {
+          navigate('/order/customer/picked');
+        } else if (orderData?.status === 'delivered') {
+          navigate('/order/customer/delivered');
         }
-
       } catch (err) {
-        console.error("Error fetching order", err);
+        console.error('Error fetching order', err);
       }
     };
 
-   
     fetchOrder();
-
-    
     const interval = setInterval(fetchOrder, 3000);
-
-    
     return () => clearInterval(interval);
-
   }, [orderId, navigate]);
 
   return (
-    <div className="searching-page">
-      <NavBar title={store} />
-      <div className="searching-text">
-        SEARCHING FOR SOMEONE TO FETCH YOUR ORDER......
+    <div className="figma-screen searching-screen">
+      <h1 className="figma-heading searching-screen__title">
+        Searching for a fellow to grab your order !!
+      </h1>
+
+      <div className="searching-screen__mascot-wrap">
+        <img
+          src={mascot}
+          alt="Searching for deliverer"
+          className="searching-screen__mascot"
+        />
       </div>
-      <div className="searching-character-area">
-        {/* Character image will be added later */}
-      </div>
+
+      {order?.order_id && (
+        <p className="searching-screen__order-tag">Order #{order.order_id}</p>
+      )}
+
+      <BottomNav />
     </div>
   );
 }

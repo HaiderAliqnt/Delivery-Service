@@ -1,71 +1,137 @@
-import React from "react";
-import './PickedCustomerPage.css'
-import { useState , useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { getOrderID, getStore } from "../../utils/auth";
-// import { GoogleMap } from "@react-google-maps/api"; // Not installed
-import { getStatus } from "../../api/orders";
-import NavBar from "../../components/NavBar/NavBar";
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import BottomNav from '../../components/BottomNav/BottomNav';
+import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
+import avatarImg from '../../assets/figma/avatar.png';
+import iconCall from '../../assets/figma/icon_call.png';
+import iconText from '../../assets/figma/icon_text.png';
+import { getOrderID } from '../../utils/auth';
+import { getStatus } from '../../api/orders';
+import { getDelivererInfo } from '../../api/deliverer';
+import '../OrderConfirmation/OrderConfirmation.css';
+import './PickedCustomerPage.css';
 
-export default function PickedCustomerPage(){
+export default function PickedCustomerPage() {
+  const navigate = useNavigate();
+  const orderId = getOrderID();
 
-    const navigate = useNavigate();
-    const orderId = getOrderID();
-    const store = getStore() || "GEN. STORE";
+  const [order, setOrder] = useState(null);
+  const [deliverer, setDeliverer] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    const[order , setOrder] = useState(null);
-    const[loading , setLoading] = useState(true);
-    
-    useEffect(() => {
-        if (!orderId) return;
+  useEffect(() => {
+    if (!orderId) {
+      setLoading(false);
+      return;
+    }
 
-        const fetchOrder = async () => {
-        try {
-            const data = await getStatus(orderId);
-            const orderData = data?.order_status ?? data;
+    const fetchOrder = async () => {
+      try {
+        const [statusRes, delivRes] = await Promise.all([
+          getStatus(orderId),
+          getDelivererInfo(orderId).catch(() => null),
+        ]);
+        const orderData = statusRes?.order_status ?? statusRes;
+        const delivData = delivRes?.deliverer_info ?? delivRes;
 
-            setOrder(orderData);
-            setLoading(false);
+        setOrder(orderData);
+        setDeliverer(delivData);
+        setLoading(false);
 
-            
-            if (orderData.status === "delivered") {
-                navigate("/order/customer/delivered");
-            }
-
-        } catch (err) {
-            console.error("Error fetching order", err);
+        if (orderData?.status === 'delivered') {
+          navigate('/order/customer/delivered');
         }
-        };
+      } catch (err) {
+        console.error('Error fetching order', err);
+        setLoading(false);
+      }
+    };
 
-    
-        fetchOrder();
+    fetchOrder();
+    const interval = setInterval(fetchOrder, 3000);
+    return () => clearInterval(interval);
+  }, [orderId, navigate]);
 
-        
-        const interval = setInterval(fetchOrder, 3000);
+  const phone = deliverer?.deliverer_phone || '';
+  const name = deliverer?.deliverer_name || order?.deliverer_name || 'Assigned Fellow';
+  const rating = deliverer?.deliverer_rating || 'Basic Deliverer';
 
-        
-        return () => clearInterval(interval);
+  const handleCall = () => {
+    if (phone) {
+      window.location.href = `tel:${phone}`;
+    } else {
+      alert('Deliverer phone number not available yet.');
+    }
+  };
 
-    }, [orderId, navigate]);
+  const handleText = () => {
+    if (phone) {
+      window.location.href = `sms:${phone}`;
+    } else {
+      alert('Deliverer phone number not available yet.');
+    }
+  };
 
-    if (loading) return <p>Loading...</p>;
-    if (!order) return <p>No order found..</p>;
+  return (
+    <div className="figma-screen waiting-screen">
+      <h1 className="figma-heading waiting-screen__title">
+        Sit tight waiting for pickup
+      </h1>
 
-    return(
+      {loading ? (
+        <LoadingPixel />
+      ) : (
         <>
-            <div id="order-picked-customerpage-container">
-                <NavBar title={store} />
-                <div id="order-picked-text-section">
-                    PICKED UP....
-                    YOUR ORDER IS OTW !!!!
-                </div>
-                <div id="map-track-pickeduporder">
-                    {/* Map placeholder — will be replaced with Google Maps later */}
-                    <div className="map-placeholder">
-                        MAP WILL BE SHOWN HERE
-                    </div>
-                </div>
+          <div className="chose-card-wrap waiting-screen__card-wrap">
+            <div className="chose-card__avatar-badge">
+              <img src={avatarImg} alt="Deliverer avatar" className="chose-card__avatar-img" />
             </div>
+
+            <div className="chose-card waiting-screen__card">
+              <div className="waiting-screen__info-list">
+                <div className="waiting-screen__info-row">
+                  <span className="waiting-screen__label">Name</span>
+                  <span className="waiting-screen__val">{name}</span>
+                </div>
+                <div className="waiting-screen__info-row">
+                  <span className="waiting-screen__label">ETA</span>
+                  <span className="waiting-screen__val">~10 mins</span>
+                </div>
+                <div className="waiting-screen__info-row">
+                  <span className="waiting-screen__label">Rating</span>
+                  <span className="waiting-screen__val">{rating}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="waiting-screen__actions">
+            <button
+              type="button"
+              className="waiting-pill-btn"
+              onClick={handleCall}
+            >
+              <span className="waiting-pill-btn__circle">
+                <img src={iconCall} alt="" className="waiting-pill-btn__icon" />
+              </span>
+              <span className="waiting-pill-btn__text">Call them</span>
+            </button>
+
+            <button
+              type="button"
+              className="waiting-pill-btn"
+              onClick={handleText}
+            >
+              <span className="waiting-pill-btn__circle">
+                <img src={iconText} alt="" className="waiting-pill-btn__icon" />
+              </span>
+              <span className="waiting-pill-btn__text">Text them</span>
+            </button>
+          </div>
         </>
-    )    
+      )}
+
+      <BottomNav />
+    </div>
+  );
 }

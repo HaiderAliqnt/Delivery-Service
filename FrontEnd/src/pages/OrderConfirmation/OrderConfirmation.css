@@ -1,123 +1,133 @@
-/* OrderConfirmation — matches Order_Confirmation_page_deliverer_pov.jpg */
-
-.order-confirmation-container {
-    background-color: var(--bg-primary);
-    min-height: 100vh;
-    color: var(--text-primary);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px;
-    gap: 16px;
-    font-family: var(--font-family);
+.chose-screen {
+  padding-top: 48px;
 }
 
-/* Store header banner */
-.order-confirmation-container .store-name {
-    width: 100%;
-    background-color: var(--bg-card);
-    border-radius: 15px;
-    color: var(--text-primary);
-    text-align: center;
-    font-size: 2.5rem;
-    font-family: var(--font-family);
-    padding: 28px 16px;
-    text-transform: uppercase;
-    margin-bottom: 0;
+.chose-screen__title {
+  font-size: 60px;
+  margin-bottom: 18px;
 }
 
-/* Section title */
-.order-confirmation-container h2 {
-    margin: 12px 0;
-    font-size: 2rem;
-    font-family: var(--font-family);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    width: 100%;
+.chose-card-wrap {
+  position: relative;
+  width: 304px;
+  padding-top: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-/* Order detail card with avatar beside it */
-.order-detail-row {
-    display: flex;
-    gap: 16px;
-    width: 100%;
-    align-items: flex-start;
+.chose-card__avatar-badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background-color: #1d1d1d;
+  border: 3px solid #ffffff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
 }
 
-/* Order card */
-.order-confirmation-container .order-card {
-    background-color: var(--bg-card);
-    padding: 20px;
-    border-radius: 15px;
-    width: 60%;
-    text-align: left;
-    border: none;
-    margin-bottom: 0;
+.chose-card__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
 }
 
-.order-confirmation-container .order-card h3 {
-    font-size: 1.8rem;
-    font-family: var(--font-family);
-    margin: 0 0 12px 0;
-    text-transform: uppercase;
+.chose-card {
+  width: 100%;
+  min-height: 380px;
+  background-color: #1d1d1d;
+  border-radius: 30px;
+  padding: 54px 32px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
-.order-confirmation-container .order-card p {
-    margin: 4px 0;
-    font-size: 1.1rem;
-    font-family: var(--font-family);
+.chose-card__hostel {
+  font-family: var(--font-family);
+  font-size: 50px;
+  line-height: 1;
+  font-weight: 400;
+  color: #ffffff;
+  margin: 0 0 24px;
+  text-align: center;
 }
 
-/* Avatar beside the card */
-.order-avatar {
-    width: 80px;
-    height: 80px;
-    flex-shrink: 0;
-    align-self: center;
+.chose-card__items {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
 }
 
-.order-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+.chose-card__item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-family);
+  font-size: 32px;
+  line-height: 1.15;
+  color: #ffffff;
+  gap: 12px;
 }
 
-/* Action buttons — green check + red X */
-.actions {
-    margin-top: 12px;
-    display: flex;
-    gap: 40px;
-    width: 100%;
-    background-color: var(--bg-card);
-    border-radius: 15px;
-    padding: 24px;
-    justify-content: center;
+.chose-card__price {
+  font-family: var(--font-family);
+  font-size: 35px;
+  line-height: 1;
+  color: #ffffff;
+  text-align: center;
+  margin-top: auto;
 }
 
-.actions button {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    border: none;
-    font-size: 2rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-family);
-    transition: transform 0.2s;
+.chose-actions {
+  margin-top: 26px;
+  width: 258px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.actions button:hover {
-    transform: scale(1.1);
+.chose-circle-btn {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background-color: #1d1d1d;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  transition: transform 0.12s ease, background-color 0.15s ease;
 }
 
-.accept-btn {
-    background-color: #151515;
-    color: #00ff00;
+.chose-circle-btn:hover {
+  background-color: #292929;
 }
 
-.reject-btn {
-    background-color: #151515;
-    color: #ff0000;
+.chose-circle-btn:active {
+  transform: scale(0.93);
+}
+
+.chose-circle-btn__icon {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.chose-circle-btn__icon--accept {
+  width: 56px;
+  height: 50px;
 }
