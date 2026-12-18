@@ -45,10 +45,13 @@ function OrderPickedUpPage() {
       setSeconds(prev => prev + 1);
     }, 1000);
 
-    setTime(seconds);
-
     return () => clearInterval(interval);
   }, []);
+
+  // persist elapsed time so the "delivered" screens can show it
+  useEffect(() => {
+    setTime(seconds);
+  }, [seconds]);
 
 
  const handleDelivered = async (e) => {
@@ -99,4 +102,4 @@ function OrderPickedUpPage() {
   );
 }
 
-export default OrderPickedUpPage;
+export default OrderPickedUpPage;

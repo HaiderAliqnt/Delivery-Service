@@ -38,6 +38,7 @@ function NewOrderPage() {
   const [dropLocation, setDropLocation] = useState('');
   const [roomNumber, setRoomNumber] = useState('');
   const [estimatedTotal, setEstimatedTotal] = useState(0);
+  const [matchedItems, setMatchedItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -71,6 +72,7 @@ function NewOrderPage() {
       const text = buildOrderText();
       const data = await estimateOrder(text);
       setEstimatedTotal(data?.estimatedTotal || 0);
+      setMatchedItems(data?.matched || []);
     } catch (err) {
       console.error('Estimate failed:', err);
     }
@@ -110,6 +112,12 @@ function NewOrderPage() {
         delivery_room: roomNumber,
         special_instructions: orderText,
         total_price: estimatedTotal > 0 ? estimatedTotal : 100,
+        // itemised receipt persisted in order_items
+        items: matchedItems.map((m) => ({
+          name: m.name,
+          quantity: m.qty,
+          unit_price: m.qty ? m.subtotal / m.qty : m.subtotal,
+        })),
       };
 
       const response = await createOrder(payload);
@@ -119,7 +127,7 @@ function NewOrderPage() {
       }
       navigate('/order/searching');
     } catch (err) {
-      setError('SOMETHING WENT WRONG. TRY AGAIN.');
+      setError((err.message || 'SOMETHING WENT WRONG. TRY AGAIN.').toUpperCase());
       setLoading(false);
     }
   };

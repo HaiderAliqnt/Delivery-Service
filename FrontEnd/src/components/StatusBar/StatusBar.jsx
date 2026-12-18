@@ -4,7 +4,8 @@ import './StatusBar.css';
 const STEPS = ['OPEN', 'CLAIMED', 'PICKED UP', 'DELIVERED'];
 
 function StatusBar({ currentStatus }) {
-  const currentIndex = STEPS.indexOf(currentStatus);
+  const label = String(currentStatus || '').replace('_', ' ').toUpperCase();
+  const currentIndex = STEPS.indexOf(label);
 
   return (
     <div className="status-bar-container">
@@ -20,7 +21,7 @@ function StatusBar({ currentStatus }) {
           return <div key={step} className={className} />;
         })}
       </div>
-      <h2 className="status-label">{currentStatus || 'UNKNOWN'}</h2>
+      <h2 className="status-label">{label || 'UNKNOWN'}</h2>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import avatarImg from '../../assets/figma/avatar.png';
 import sliderDot from '../../assets/figma/slider_dot.svg';
 import { getOrderID, getStore } from '../../utils/auth';
 import { getDelivererInfo } from '../../api/deliverer';
+import { onRealtime } from '../../api/socket.js';
 import { getStatus } from '../../api/orders';
 import '../OrderConfirmation/OrderConfirmation.css';
 import './Assigned.css';
@@ -66,7 +67,11 @@ export default function AssignedPage() {
 
     fetchInfo();
     const interval = setInterval(fetchInfo, 5000);
-    return () => clearInterval(interval);
+    const off = onRealtime(['order:statusUpdated'], fetchInfo);
+    return () => {
+      clearInterval(interval);
+      off();
+    };
   }, [order_id, navigate]);
 
   const items = parseItemLines(order?.special_instructions);

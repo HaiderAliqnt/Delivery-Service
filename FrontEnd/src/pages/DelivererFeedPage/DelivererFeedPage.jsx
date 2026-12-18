@@ -5,6 +5,7 @@ import OrderCard from '../../components/OrderCard/OrderCard';
 import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
 import avatarImg from '../../assets/figma/avatar.png';
 import { getFeed, getAvailableBatches } from '../../api/deliverer.js';
+import { onRealtime } from '../../api/socket.js';
 import { storeOrderID } from '../../utils/auth';
 import '../ErrorPanel/ErrorPanel.css';
 import './DelivererFeedPage.css';
@@ -42,10 +43,13 @@ function DelivererFeedPage() {
     };
 
     fetchFeed();
+    // REST polling is the fallback; socket events just make it refresh sooner
     const interval = setInterval(fetchFeed, 5000);
+    const off = onRealtime(['order:created', 'order:claimed', 'order:statusUpdated', 'batch:updated'], fetchFeed);
     return () => {
       isActive = false;
       clearInterval(interval);
+      off();
     };
   }, [location]);
 

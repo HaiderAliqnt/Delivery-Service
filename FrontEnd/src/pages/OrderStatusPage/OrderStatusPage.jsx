@@ -4,6 +4,7 @@ import NavBar from '../../components/NavBar/NavBar';
 import StatusBar from '../../components/StatusBar/StatusBar';
 import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
 import { getStatus, cancelOrder } from "../../api/orders";
+import { onRealtime } from "../../api/socket.js";
 import './OrderStatusPage.css';
 
 function OrderStatusPage() {
@@ -36,10 +37,12 @@ function OrderStatusPage() {
 
     fetchStatus();
     const interval = setInterval(fetchStatus, 5000);
+    const off = onRealtime(['order:claimed', 'order:statusUpdated'], fetchStatus);
 
     return () => {
       mounted = false;
       clearInterval(interval);
+      off();
     };
   }, [id]);
 
@@ -48,8 +51,8 @@ function OrderStatusPage() {
     try {
       await cancelOrder(id);
       navigate('/home');
-    } catch {
-      setError('FAILED TO CANCEL.');
+    } catch (err) {
+      setError((err.message || 'FAILED TO CANCEL.').toUpperCase());
       setLoading(false);
     }
   };
@@ -67,18 +70,14 @@ function OrderStatusPage() {
         
         {order && <StatusBar currentStatus={order.status} />}
 
-        {order?.deliverer && (
+        {order?.deliverer_name && (
           <div className="deliverer-info-container">
             <p className="section-label">YOUR DELIVERER</p>
             <div className="deliverer-mini-card">
               <div className="deliverer-avatar-mini">
-                 {order.deliverer.avatar ? (
-                   <img src={order.deliverer.avatar} alt={order.deliverer.name} />
-                 ) : (
-                   <div className="avatar-placeholder-mini" />
-                 )}
+                 <div className="avatar-placeholder-mini" />
               </div>
-              <p className="deliverer-name-mini">{order.deliverer.name}</p>
+              <p className="deliverer-name-mini">{order.deliverer_name}</p>
             </div>
           </div>
         )}

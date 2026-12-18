@@ -187,3 +187,69 @@ GIKGo differs from traditional delivery platforms (e.g., Foodpanda, Careem) in s
 ## Conclusion
 
 GIKGo is a scalable, efficient, and community-driven delivery system tailored for campus environments. It combines strong database design with practical system implementation, making it both academically rigorous and industry-relevant.
+
+
+---
+
+## Getting Started
+
+### Prerequisites
+- Node.js 20.12+ (22 recommended)
+- PostgreSQL 14+
+
+### 1. Database
+```sql
+CREATE DATABASE gikgo_demo;
+```
+Tables (`users`, `batch`, `orders`, `order_items`, `stores`, `products`, `product_aliases`, `rating`, `deliverer_availability`, `session`) are created automatically on server start and the store/product catalogue is seeded the first time. All migrations are idempotent, so restarting (or upgrading an existing database) is safe.
+
+### 2. Backend
+```bash
+cd BackEnd
+cp .env.example .env      # then fill in JWT_SECRET, SESSION_SECRET, DB_PASSWORD
+npm install
+npm run dev               # http://localhost:8000  (npm start for production)
+```
+
+| Variable | Purpose |
+|---|---|
+| `JWT_SECRET` / `SESSION_SECRET` | Required in production; in development a random per-process secret is used with a warning |
+| `DB_HOST` `DB_PORT` `DB_USER` `DB_PASSWORD` `DB_NAME` | PostgreSQL connection |
+| `PORT` | API port (default 8000) |
+| `CORS_ORIGIN` | Comma-separated allowed origins (default: any) |
+
+### 3. Frontend
+```bash
+cd FrontEnd
+npm install
+npm run dev               # http://localhost:5173
+```
+Set `VITE_API_URL` (e.g. in `FrontEnd/.env`) if the API is not on `http://localhost:8000`.
+
+### 4. Tests
+```bash
+cd BackEnd
+npm test
+```
+The API tests run the real Express app and models against an in-memory Postgres (`pg-mem`), so no database is needed. They cover auth, the order lifecycle and cancellation guard, concurrent double-claim (exactly one winner), zone batching (`GROUP_A/B/C`), batch accept/start/complete, ratings (duplicate/invalid rejection, average + trust score) and deliverer availability, plus the order parser.
+
+### 5. End-to-end demo
+1. Open two browsers (or one normal + one private window) and sign up two users, **A** (customer) and **B** (deliverer).
+2. **A**: pick a store, enter items (e.g. `2 coke`), choose a hostel/room, and place the order. A sees the *searching* screen.
+3. **B**: *Deliver Mode* → toggle **Online**, pick the store, open the order in the feed and accept it. A is moved to the *assigned* screen immediately (Socket.IO, with 5 s polling as fallback) and can see B's phone number.
+4. **B**: *Picked up* → *Delivered*. A is taken to the delivered screen and can rate B (1-5).
+5. Batching: have two different users order to hostels in the same zone (e.g. `H1` and `H10`, both `GROUP_A`). They appear to deliverers as one **batch** in the feed; open it to accept, start, and complete each stop in route order.
+
+### API overview
+All routes except `/user/login` and `/user/signup` need `Authorization: Bearer <jwt>`.
+
+| Area | Endpoints |
+|---|---|
+| Users | `POST /user/signup`, `POST /user/login`, `GET /user/me` |
+| Orders | `POST /order/create`, `POST /order/estimate`, `GET /order/browse?location=`, `GET /order/:id`, `POST /order/cancel/:id`, `POST /order/:id/assign-deliverer` (409 if already claimed), `PUT /order/:id/status`, `GET /order/:id/deliverer`, `GET /order/open/:userId`, `GET /order/open/deliveries/:userId` |
+| Batches | `GET /batches/available`, `GET /batches/mine`, `GET /batches/:id`, `POST /batches/:id/accept` \| `/start`, `POST /batches/orders/:orderId/complete` |
+| Deliverers | `GET/PUT /deliverer/availability`, `GET /deliverer/available`, plus `/deliverer/feed`, `/deliverer/claim/:id` |
+| Ratings | `POST /rate/add` |
+| Realtime | Socket.IO events `order:created`, `order:claimed`, `order:statusUpdated`, `batch:updated` (auth via `auth.token`) |
+
+Order lifecycle: `open → claimed → picked_up → delivered`; a customer can cancel only while `open`.

@@ -27,10 +27,12 @@ function SignUP_page() {
         }),
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (!response.ok) {
-        throw new Error('Request Failed');
+        alert(data.message || 'Sign up failed');
+        return;
       }
-      const data = await response.json();
 
       if (data.success) {
         setAuth(data.token, data.role);

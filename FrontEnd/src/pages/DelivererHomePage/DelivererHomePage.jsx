@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '../../components/BottomNav/BottomNav';
 import shopIcon from '../../assets/figma/shop_icon.png';
 import { getRole, setRole } from '../../utils/auth.js';
+import { setAvailability, getMyAvailability } from '../../api/deliverer.js';
 import '../HomePage/HomePage.css';
 import './DelivererHomePage.css';
 
@@ -17,17 +18,45 @@ const ZONES = [
 function DelivererHomePage() {
   const navigate = useNavigate();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [online, setOnline] = useState(false);
+  const [availError, setAvailError] = useState(null);
 
   setRole('deliverer');
 
   const activeZone = ZONES[activeIndex];
 
+  useEffect(() => {
+    getMyAvailability()
+      .then((a) => {
+        setOnline(a?.status === 'online');
+        const idx = ZONES.findIndex((z) => z.value === a?.current_hostel);
+        if (idx >= 0) setActiveIndex(idx);
+      })
+      .catch(() => {});
+  }, []);
+
+  const pushAvailability = async (status, zone) => {
+    setAvailError(null);
+    try {
+      const a = await setAvailability({ status, current_hostel: zone.value });
+      setOnline(a.availability.status === 'online');
+    } catch {
+      setAvailError('COULD NOT UPDATE AVAILABILITY');
+    }
+  };
+
+  const toggleOnline = () => pushAvailability(online ? 'offline' : 'online', activeZone);
+
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev - 1 + ZONES.length) % ZONES.length);
+    const next = (activeIndex - 1 + ZONES.length) % ZONES.length;
+    setActiveIndex(next);
+    if (online) pushAvailability('online', ZONES[next]);
   };
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev + 1) % ZONES.length);
+    const next = (activeIndex + 1) % ZONES.length;
+    setActiveIndex(next);
+    if (online) pushAvailability('online', ZONES[next]);
   };
 
   const handleZoneClick = () => {
@@ -91,6 +120,8 @@ function DelivererHomePage() {
         </div>
       </div>
 
+      {availError && <p className="feed-screen__empty">{availError}</p>}
+
       <div className="home-screen__quick-actions">
         <button
           type="button"
@@ -98,6 +129,13 @@ function DelivererHomePage() {
           onClick={() => navigate('/myOpenDeliveries')}
         >
           My Deliveries
+        </button>
+        <button
+          type="button"
+          className="home-screen__pill-btn"
+          onClick={toggleOnline}
+        >
+          {online ? 'Online' : 'Offline'}
         </button>
         <button
           type="button"

@@ -1,71 +1,70 @@
-// import React, { useState, useEffect } from 'react';
-// import { useSearchParams, useNavigate } from 'react-router-dom';
-// import NavBar from '../../components/NavBar/NavBar';
-// import DelivererCard from '../../components/DelivererCard/DelivererCard';
-// import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
-// import { getAvailable } from "../../api/deliverers";
-// import "../ErrorPanel/ErrorPanel.css";
-// import './NPCListPage.css';
+import React, { useState, useEffect } from 'react';
+import NavBar from '../../components/NavBar/NavBar';
+import DelivererCard from '../../components/DelivererCard/DelivererCard';
+import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
+import { getAvailableDeliverers } from '../../api/deliverer.js';
+import '../ErrorPanel/ErrorPanel.css';
+import './NPCListPage.css';
 
-// function NPCListPage() {
-//   const [searchParams] = useSearchParams();
-//   const store = searchParams.get('store') || 'UNKNOWN STORE';
-//   const navigate = useNavigate();
+// Lists deliverers who are currently online (GET /deliverer/available).
+function NPCListPage() {
+  const [npcs, setNpcs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-//   const [npcs, setNpcs] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState(null);
+  useEffect(() => {
+    let mounted = true;
+    const load = () =>
+      getAvailableDeliverers()
+        .then((data) => {
+          if (mounted) {
+            setNpcs(data);
+            setError(null);
+            setLoading(false);
+          }
+        })
+        .catch(() => {
+          if (mounted) {
+            setError('SOMETHING WENT WRONG. TRY AGAIN.');
+            setLoading(false);
+          }
+        });
+    load();
+    const interval = setInterval(load, 10000);
+    return () => {
+      mounted = false;
+      clearInterval(interval);
+    };
+  }, []);
 
-//   useEffect(() => {
-//     let mounted = true;
-//     getAvailable({ store })
-//       .then((data) => {
-//         if (mounted) {
-//           setNpcs(data);
-//           setLoading(false);
-//         }
-//       })
-//       .catch(() => {
-//         if (mounted) {
-//           setError('SOMETHING WENT WRONG. TRY AGAIN.');
-//           setLoading(false);
-//         }
-//       });
-//     return () => (mounted = false);
-//   }, [store]);
+  return (
+    <div className="page-container">
+      <NavBar title="ONLINE DELIVERERS" />
 
-//   const handleNpcClick = (npc) => {
-//     navigate(`/browse/npcs/${npc.id}`, { state: { npc, store } });
-//   };
+      <div className="page-content">
+        <p className="section-label">AVAILABLE NPCS</p>
 
-//   return (
-//     <div className="page-container">
-//       <NavBar title={store} />
+        {loading && <LoadingPixel />}
+        {error && <div className="error-panel">{error}</div>}
 
-//       <div className="page-content">
-//         <p className="section-label">AVAILABLE NPCS</p>
+        {!loading && !error && npcs.length === 0 && <p className="muted-text">NO NPCS ONLINE</p>}
 
-//         {loading && <LoadingPixel />}
-//         {error && <div className="error-panel">{error}</div>}
+        {!loading && !error && npcs.length > 0 && (
+          <div className="npc-list">
+            {npcs.map((npc) => (
+              <DelivererCard
+                key={npc.user_id}
+                deliverer={{
+                  name: `${npc.name}${npc.current_hostel ? ` @ ${npc.current_hostel}` : ''}`,
+                  rating: npc.rating ?? 'new',
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
-//         {!loading && !error && npcs.length === 0 && (
-//           <p className="muted-text">NO NPCS ONLINE</p>
-//         )}
-
-//         {!loading && !error && npcs.length > 0 && (
-//           <div className="npc-list">
-//             {npcs.map((npc) => (
-//               <DelivererCard
-//                 key={npc.id}
-//                 deliverer={npc}
-//                 onClick={() => handleNpcClick(npc)}
-//               />
-//             ))}
-//           </div>
-//         )}
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default NPCListPage;
+export default NPCListPage;

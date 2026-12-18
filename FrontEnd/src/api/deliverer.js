@@ -1,70 +1,32 @@
-// const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-import { FETCH_URL } from "../layout";
-const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
+import { request } from './http.js';
 
-export async function setAvailability(payload) {
-  await delay();
-  return { success: true, ...payload };
-}
+export const getFeed = (location) =>
+  request(`/order/browse?location=${encodeURIComponent(location)}`);
 
-export async function getFeed(location) {
-  const res = await fetch (
-    `${FETCH_URL}/order/browse?location=${encodeURIComponent(location)}`
-  );
-  return res.json();
-}
+// ---- batches (zone batching) ----
+export const getAvailableBatches = () => request('/batches/available');
+export const getMyBatches = () => request('/batches/mine');
+export const getBatch = (batchId) => request(`/batches/${batchId}`);
+export const acceptBatch = (batchId) => request(`/batches/${batchId}/accept`, { method: 'POST' });
+export const startBatch = (batchId) => request(`/batches/${batchId}/start`, { method: 'POST' });
+export const completeBatchStop = (orderId) =>
+  request(`/batches/orders/${orderId}/complete`, { method: 'POST' });
 
-export async function getAvailableBatches() {
+// ---- single orders ----
+// The deliverer is taken from the JWT on the server; the 2nd arg is kept for old callers.
+export const claimOrder = (orderId) =>
+  request(`/order/${orderId}/assign-deliverer`, { method: 'POST' });
 
-  const res = await fetch(
-    `${FETCH_URL}/batches/available`
-  );
+export const updateOrderStatus = (orderId, status) =>
+  request(`/order/${orderId}/status`, { method: 'PUT', body: { status } });
 
-  return res.json();
-}
+export const getDelivererInfo = (orderId) => request(`/order/${orderId}/deliverer`);
 
-
-
-export async function claimOrder(orderId, deliverer_id) {
-  const res = await fetch(`${FETCH_URL}/order/${orderId}/assign-deliverer`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ deliverer_id })
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.message || 'Failed to claim order');
-  }
-
-  return data;
-}
-
-export async function updateOrderStatus(orderId, status) {
-  
-  const res = await fetch(`${FETCH_URL}/order/${orderId}/status`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status })
-  });
-
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.message || 'Failed to claim order');
-  }
-  return data;
-}
-
-export async function getDelivererInfo(orderId) {
-  const res = await fetch(`${FETCH_URL}/order/${orderId}/deliverer`, {
-    method: "GET",
-    headers: { "Content-Type": "application/json" }
-  });
-
-  const data = await res.json();
-
-  if (!res.ok) {
-    throw new Error(data.message || "Failed to fetch deliverer info");
-  }
-
-  return data;
-}
+// ---- availability (online/offline + current hostel) ----
+export const setAvailability = (payload) =>
+  request('/deliverer/availability', { method: 'PUT', body: payload });
+export const getMyAvailability = async () => (await request('/deliverer/availability')).availability;
+export const getAvailableDeliverers = async (hostel) => {
+  const q = hostel ? `?hostel=${encodeURIComponent(hostel)}` : '';
+  return (await request(`/deliverer/available${q}`)).deliverers;
+};

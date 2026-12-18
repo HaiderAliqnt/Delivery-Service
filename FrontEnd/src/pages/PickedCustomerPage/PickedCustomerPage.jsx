@@ -8,6 +8,7 @@ import iconText from '../../assets/figma/icon_text.png';
 import { getOrderID } from '../../utils/auth';
 import { getStatus } from '../../api/orders';
 import { getDelivererInfo } from '../../api/deliverer';
+import { onRealtime } from '../../api/socket.js';
 import '../OrderConfirmation/OrderConfirmation.css';
 import './PickedCustomerPage.css';
 
@@ -49,7 +50,11 @@ export default function PickedCustomerPage() {
 
     fetchOrder();
     const interval = setInterval(fetchOrder, 3000);
-    return () => clearInterval(interval);
+    const off = onRealtime(['order:statusUpdated'], fetchOrder);
+    return () => {
+      clearInterval(interval);
+      off();
+    };
   }, [orderId, navigate]);
 
   const phone = deliverer?.deliverer_phone || '';

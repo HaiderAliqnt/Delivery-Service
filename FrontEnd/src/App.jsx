@@ -1,121 +1,140 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom'
+import Title_page  from './components/Title/title_page.jsx'
+import SignIN_page from './components/SignIn/Sign_in.jsx'
+import SignUP_page from './components/SignUp/signup.jsx'
+import Layout from './layout.jsx'
+
+// Import New Pages
+import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute.jsx'
+import HomePage from './pages/HomePage/HomePage.jsx'
+import DelivererHomePage from './pages/DelivererHomePage/DelivererHomePage.jsx'
+import NPCListPage from './pages/NPCListPage/NPCListPage.jsx'
+import BatchPage from './pages/BatchPage/BatchPage.jsx'
+import MyOrderPage from './pages/MyOrderPage/MyOrderPage.jsx'
+import MyDeliveryPage from './pages/MyDeliveryPage/MyDeliveryPage.jsx'
+import ShopSelectPage from './pages/ShopSelectPage/ShopSelectPage.jsx'
+import NewOrderPage from './pages/NewOrderPage/NewOrderPage.jsx'
+import OrderStatusPage from './pages/OrderStatusPage/OrderStatusPage.jsx'
+import DelivererFeedPage from './pages/DelivererFeedPage/DelivererFeedPage.jsx'
+import DelivererOrderPage from './pages/DelivererOrderPage/DelivererOrderPage.jsx'
+import ProfilePage from './pages/ProfilePage/ProfilePage.jsx'
+import OrderConfirmationPage from './pages/OrderConfirmation/OrderConfirmation.jsx'
+import OrderConfirmedPage from './pages/OrderConfirmed/OrderConfirmed.jsx'
+import OrderPickedUpPage from './pages/OrderPickedUp/OrderPickedUp.jsx'
+import OrderDeliveredPage from './pages/OrderDelivered/OrderDelivered.jsx'
+import SearchingPage from './pages/SearchingPage/SearchingPage.jsx'
+import AssignedPage from './pages/AssignedPage/Assigned.jsx'
+import DeliveredCustomerPage from './pages/DeliveredCustomerPage/DeliveredCustomerPage.jsx'
+import PickedCustomerPage from './pages/PickedCustomerPage/PickedCustomerPage.jsx'
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Layout/>,
+    children: [
+      {
+        index: true,
+        element: <Title_page/>
+      },
+      {
+        path: "/login",
+        element: <SignIN_page/>
+      },
+      {
+        path: "/signup",
+        element: <SignUP_page/>
+      },
+      // Protected Routes
+      {
+        path: "/home",
+        element: <ProtectedRoute><HomePage/></ProtectedRoute>
+      },
+      { //deliverer home page
+        path: "/home/deliverer",
+        element: <ProtectedRoute><DelivererHomePage/></ProtectedRoute>
+      },
+      {
+        path:"/myOpenOrders",
+        element: <ProtectedRoute><MyOrderPage/></ProtectedRoute>
+      },
+      {
+        path:"/myOpenDeliveries",
+        element: <ProtectedRoute><MyDeliveryPage/></ProtectedRoute>
+      },
+      {
+        path: "/browse/npcs", // deliverers currently online
+        element: <ProtectedRoute><NPCListPage/></ProtectedRoute>
+      },
+      {
+        path: "/batch/:id", // zone batch: stops, accept / start / complete
+        element: <ProtectedRoute><BatchPage/></ProtectedRoute>
+      },
+      {
+        path: "/order/new/shop",
+        element: <ProtectedRoute><ShopSelectPage/></ProtectedRoute>
+      },
+      {
+        path: "/order/new", //customer pov
+        element: <ProtectedRoute><NewOrderPage/></ProtectedRoute>
+      },
+      {
+        path:"/order/searching", //customer searching for deliverers
+        element:<ProtectedRoute><SearchingPage></SearchingPage></ProtectedRoute>
+      },
+      {
+        path: "/order/assigned", //assigned page customer sees
+        element:<ProtectedRoute><AssignedPage></AssignedPage></ProtectedRoute>
+      },
+      {
+        path:"/order/customer/picked", //customer sees this when order gets picked
+        element:<ProtectedRoute><PickedCustomerPage/></ProtectedRoute>
+      },
+      {
+        path:"/order/customer/delivered",
+        element:<ProtectedRoute><DeliveredCustomerPage/></ProtectedRoute>
+      },
+      {
+        path: "/order/:id",
+        element: <ProtectedRoute><OrderStatusPage/></ProtectedRoute>
+      },
+      {
+        path:"/browse/orders",
+        element: <ProtectedRoute><DelivererFeedPage/></ProtectedRoute>
+      },
+      {
+        path: "/deliver/:id",
+        element: <ProtectedRoute><DelivererOrderPage/></ProtectedRoute>
+      },
+      {
+        path:"/order-confirmation/:id",
+        element:<ProtectedRoute><OrderConfirmationPage/></ProtectedRoute>
+      },
+      {
+        path:"/orderConfirmed",
+        element:<ProtectedRoute><OrderConfirmedPage/></ProtectedRoute>
+      },
+      {
+        path:"/order/deliverer/picked",
+        element:<ProtectedRoute><OrderPickedUpPage/></ProtectedRoute>
+      },
+      {
+        path:"/order/delivered",
+        element:<ProtectedRoute><OrderDeliveredPage></OrderDeliveredPage></ProtectedRoute>
+      },
+      {
+        path: "/profile",
+        element: <ProtectedRoute><ProfilePage/></ProtectedRoute>
+      },
+      {
+        path: "*",
+        element: <Navigate to="/" replace />
+      }
+    ]
+  }
+])
+
 
 function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  return <RouterProvider router={router} />
 }
 
 export default App

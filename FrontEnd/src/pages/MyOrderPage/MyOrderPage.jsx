@@ -116,7 +116,7 @@ const handleOrderClick = async (orderId) => {
           break;
 
 
-        case "assigned":
+        case "claimed":
 
           navigate(`/order/assigned`);
           break;
@@ -136,7 +136,7 @@ const handleOrderClick = async (orderId) => {
 
         default:
 
-          navigate(``);
+          // cancelled / unknown: nothing to resume
       }
 
     } catch (err) {

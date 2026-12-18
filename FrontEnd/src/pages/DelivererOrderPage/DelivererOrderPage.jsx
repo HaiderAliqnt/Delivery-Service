@@ -21,13 +21,16 @@ function DelivererOrderPage() {
     getStatus(id)
       .then((data) => {
         if (mounted) {
-          // Mock some extra details for the deliverer view since the stub doesn't provide them all
+          const o = data?.order_status ?? data;
+          const lines = (o.items?.length
+            ? o.items.map((i) => `${i.quantity}x ${i.name}`)
+            : String(o.special_instructions || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
           setOrder({
-            ...data,
-            customer_name: 'Ahmad',
-            delivery_location: 'Hostel 8, Room 123',
-            instructions: 'Call when outside',
-            items: ['2x Lays', '1x Cola'],
+            ...o,
+            store: o.pickup_location,
+            delivery_location: [o.delivery_hostel, o.delivery_room].filter(Boolean).join(', Room '),
+            instructions: o.special_instructions,
+            items: lines,
           });
           setLoading(false);
         }
@@ -52,14 +55,14 @@ function DelivererOrderPage() {
 
     try {
       await updateOrderStatus(id, newStatus);
-      if (newStatus === 'DELIVERED') {
-        alert('DELIVERY COMPLETED! EARNINGS: PKR 50');
-        navigate('/deliver/feed');
+      if (newStatus === 'delivered') {
+        alert('DELIVERY COMPLETED!');
+        navigate('/home/deliverer');
       } else {
         setOrder({ ...order, status: newStatus });
       }
-    } catch {
-      setError('FAILED TO UPDATE STATUS.');
+    } catch (err) {
+      setError((err.message || 'FAILED TO UPDATE STATUS.').toUpperCase());
     } finally {
       setActionLoading(false);
     }
@@ -87,7 +90,7 @@ function DelivererOrderPage() {
               <p className="detail-row"><span className="detail-label">STORE:</span> {order.store}</p>
               <p className="detail-row"><span className="detail-label">CUSTOMER:</span> {order.customer_name}</p>
               <p className="detail-row"><span className="detail-label">LOCATION:</span> {order.delivery_location}</p>
-              <p className="detail-row"><span className="detail-label">NOTES:</span> {order.instructions}</p>
+              <p className="detail-row"><span className="detail-label">NOTES:</span> {order.instructions || '-'}</p>
             </div>
 
             <p className="section-label">ITEMS</p>
@@ -103,9 +106,9 @@ function DelivererOrderPage() {
 
             <div className="order-actions">
               <button 
-                className={`action-btn ${order.status === 'DELIVERED' ? 'disabled' : ''}`}
+                className={`action-btn ${order.status === 'delivered' ? 'disabled' : ''}`}
                 onClick={handleAction}
-                disabled={order.status === 'DELIVERED' || actionLoading}
+                disabled={order.status === 'delivered' || actionLoading}
               >
                 {actionLoading ? 'UPDATING...' : getActionText()}
               </button>

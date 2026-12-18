@@ -62,10 +62,11 @@ function OrderConfirmationPage() {
         setError('Please sign in as deliverer');
         return;
       }
-      await claimOrder(orderId, deliverer_id);
+      await claimOrder(orderId);
       navigate('/orderConfirmed');
     } catch (err) {
-      setError('FAILED TO CLAIM ORDER');
+      // 409 => someone else claimed it first
+      setError((err.message || 'FAILED TO CLAIM ORDER').toUpperCase());
     }
   };
 

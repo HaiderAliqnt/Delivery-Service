@@ -13,6 +13,8 @@ import {
   storeOrderID
 } from '../../utils/auth';
 
+import { getMyBatches } from '../../api/deliverer.js';
+import { onRealtime } from '../../api/socket.js';
 import {
   getMyOpenDeliveries,
   getStatus
@@ -26,6 +28,7 @@ function MyDeliveryPage() {
   const user_id = getDelivererIdFromToken();
 
   const [orders, setOrders] = useState([]);
+  const [batches, setBatches] = useState([]);
 
   const [loading, setLoading] = useState(true);
 
@@ -53,10 +56,13 @@ function MyDeliveryPage() {
       try {
 
         const data = await getMyOpenDeliveries(user_id);
+        const batchData = await getMyBatches().catch(() => ({ batches: [] }));
 
         if (isActive) {
 
-          setOrders(data.orders);
+          // batched orders are handled from the batch screen
+          setOrders((data.orders || []).filter((o) => !o.batch_id));
+          setBatches(batchData.batches || []);
 
           setLoading(false);
         }
@@ -83,11 +89,14 @@ function MyDeliveryPage() {
       5000
     );
 
+    const off = onRealtime(['order:claimed', 'order:statusUpdated', 'batch:updated'], fetchMyOrders);
+
     return () => {
 
       isActive = false;
 
       clearInterval(interval);
+      off();
     };
 
   }, [user_id]);
@@ -110,9 +119,9 @@ const handleOrderClick = async (orderId) => {
       // REDIRECT BASED ON STATUS
       switch (status) {
 
-         case "assigned":
+        case "claimed":
 
-          navigate(`/order/confirmed`);
+          navigate(`/orderConfirmed`);
           break;
 
 
@@ -130,7 +139,7 @@ const handleOrderClick = async (orderId) => {
 
         default:
 
-          navigate(``);
+          // cancelled / unknown: nothing to resume
       }
 
     } catch (err) {
@@ -174,7 +183,7 @@ const handleOrderClick = async (orderId) => {
 
         {/* EMPTY */}
 
-        {!loading && !error && orders.length === 0 && (
+        {!loading && !error && orders.length === 0 && batches.length === 0 && (
 
           <p className="muted-text">
             NO OPEN ORDERS YET
@@ -183,6 +192,21 @@ const handleOrderClick = async (orderId) => {
 
 
         {/* ORDERS */}
+
+        {!error && batches.map((b) => (
+          <button
+            key={`batch-${b.batch_id}`}
+            type="button"
+            className="figma-order-card"
+            onClick={() => navigate(`/batch/${b.batch_id}`)}
+          >
+            <div className="figma-order-card__info">
+              <span className="figma-order-card__id">BATCH #{b.batch_id}</span>
+              <span className="figma-order-card__meta">Rs {b.total_price}</span>
+              <span className="figma-order-card__meta">{b.groupname} - {b.status}</span>
+            </div>
+          </button>
+        ))}
 
         {!error && orders.length > 0 && (
 

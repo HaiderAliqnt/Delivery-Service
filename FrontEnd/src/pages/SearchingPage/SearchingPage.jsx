@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import BottomNav from '../../components/BottomNav/BottomNav';
 import mascot from '../../assets/figma/mascot.png';
 import { getStatus } from '../../api/orders';
+import { onRealtime } from '../../api/socket.js';
 import { getOrderID } from '../../utils/auth';
 import './SearchingPage.css';
 
@@ -26,6 +27,8 @@ export default function SearchingPage() {
           navigate('/order/customer/picked');
         } else if (orderData?.status === 'delivered') {
           navigate('/order/customer/delivered');
+        } else if (orderData?.status === 'cancelled') {
+          navigate('/home');
         }
       } catch (err) {
         console.error('Error fetching order', err);
@@ -34,7 +37,11 @@ export default function SearchingPage() {
 
     fetchOrder();
     const interval = setInterval(fetchOrder, 3000);
-    return () => clearInterval(interval);
+    const off = onRealtime(['order:claimed', 'order:statusUpdated'], fetchOrder);
+    return () => {
+      clearInterval(interval);
+      off();
+    };
   }, [orderId, navigate]);
 
   return (

@@ -1,28 +1,9 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+import { request } from './http.js';
 
-// Helper to simulate network delay
-const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
-
-export async function login(phone) {
-  await delay();
-  return {
-    token: 'fake-jwt-token-abcd',
-    user: {
-      name: 'TestUser',
-      role: 'customer',
-      phone
-    }
-  };
+export async function login(phone_number, password) {
+  return request('/user/login', { method: 'POST', auth: false, body: { phone_number, password } });
 }
 
-export async function signup(name, phone, otp, role) {
-  await delay();
-  return {
-    token: 'fake-jwt-token-xyz',
-    user: {
-      name,
-      role,
-      phone
-    }
-  };
+export async function signup(name, phone_number, password) {
+  return request('/user/signup', { method: 'POST', auth: false, body: { name, phone_number, password } });
 }

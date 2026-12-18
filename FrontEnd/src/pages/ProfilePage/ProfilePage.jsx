@@ -4,6 +4,7 @@ import NavBar from '../../components/NavBar/NavBar';
 import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
 import { getProfile } from "../../api/profile";
 import { logout } from "../../utils/auth";
+import { closeSocket } from "../../api/socket.js";
 import './ProfilePage.css';
 import "../ErrorPanel/ErrorPanel.css";
 
@@ -33,6 +34,7 @@ function ProfilePage() {
   }, []);
 
   const handleLogout = () => {
+    closeSocket();
     logout();
     navigate('/');
   };
@@ -66,7 +68,7 @@ function ProfilePage() {
             <div className="stats-grid">
               <div className="stat-box">
                 <p className="stat-label">RATING</p>
-                <p className="stat-value">⭐ {profile.rating}</p>
+                <p className="stat-value">⭐ {profile.rating ?? '—'}</p>
               </div>
               <div className="stat-box">
                 <p className="stat-label">TRUST SCORE</p>
