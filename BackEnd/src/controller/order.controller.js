@@ -1,232 +1,119 @@
-import { getMyOpenOrdersService, assignDelivererService, cancelOrderService, createOrderService , getDelivererInfoService, getOpenOrdersService, getOrderStatusService, updateOrderStatusService,getMyOpenDeliveriesService } from "../services/orders.services.js";
+import {
+    getMyOpenOrdersService, assignDelivererService, cancelOrderService, createOrderService,
+    getDelivererInfoService, getOpenOrdersService, getOrderStatusService,
+    updateOrderStatusService, getMyOpenDeliveriesService
+} from "../services/orders.services.js";
 import { createBatches } from "../services/batch.service.js";
 import { parseOrderText } from '../services/orderParser.service.js';
 import { getAllProductsWithAliases } from '../models/product.model.js';
+import { HttpError, parseId, sendError } from "../utils/errors.js";
 
+// customer_id always comes from the verified token, never the request body
 export const createOrderController = async (req, res) => {
     try {
-        console.log("Order data received by controller:", req.body);
+        const order = await createOrderService(req.user.id, req.body);
 
-        const order = await createOrderService(req.body);
+        // Batching is best-effort: an order must still be created if it fails
+        try { await createBatches(); } catch (e) { console.error("Batching failed:", e.message); }
 
-        await createBatches();
-
-        res.status(201).json({
-            success: true,
-            order
-        });
-
+        res.status(201).json({ success: true, order });
     } catch (err) {
-        res.status(400).json({
-            success: false,
-            message: err.message
-        });
+        sendError(res, err, 400);
     }
 };
 
-
-
-export const getOrderStatusController = async(req,res) =>{
+export const getOrderStatusController = async (req, res) => {
     try {
-        
-        const {orderId} = req.params;
-
-        console.log("Order ID received by controller:", orderId);
-
-        const order_status = await getOrderStatusService(orderId);
-
-        res.status(201).json({
-            success: true,
-            order_status
-        });
-
+        const order_status = await getOrderStatusService(parseId(req.params.orderId, "Order ID"));
+        res.status(200).json({ success: true, order_status });
     } catch (err) {
-        res.status(400).json({
-            success: false,
-            message: err.message
-        });
-    }
-
-}
-
-export const cancelOrderController = async(req,res) => {
-    try{
-        
-        const {orderId} = req.params;
-
-        console.log("Order ID received by controller to cancel:", orderId);
-
-
-        const order_cancelled = await cancelOrderService(orderId);
-
-        res.status(201).json({
-            success: true,
-            order_cancelled
-        });
-
-    }catch(err){
-        res.status(400).json({
-            success: false,
-            message: err.message
-        });
+        sendError(res, err, 400);
     }
 }
 
-export const updateOrderStatusController = async(req,res)=>{
-    try{
-        
-        
-        const { orderId } = req.params;
-        const { status } = req.body;
-
-        
-        console.log("Order id and new status recieved by controller:", orderId,status);
-
-        const order_updated = await updateOrderStatusService(orderId, status);
-
-        res.status(201).json({
-            success: true,
-            order_updated
-        });
-
-    }catch(err){
-        res.status(400).json({
-            success: false,
-            message: err.message
-        });
+export const cancelOrderController = async (req, res) => {
+    try {
+        const order_cancelled = await cancelOrderService(parseId(req.params.orderId, "Order ID"), req.user.id);
+        res.status(200).json({ success: true, order_cancelled });
+    } catch (err) {
+        sendError(res, err, 400);
     }
 }
 
-export const assignDelivererController = async(req,res)=>{
-    try{
-        
-        const { orderId } = req.params;
-        const { deliverer_id } = req.body;
+export const updateOrderStatusController = async (req, res) => {
+    try {
+        const order_updated = await updateOrderStatusService(
+            parseId(req.params.orderId, "Order ID"), req.body?.status, req.user.id);
+        res.status(200).json({ success: true, order_updated });
+    } catch (err) {
+        sendError(res, err, 400);
+    }
+}
 
-        
-        
-        console.log("Order id and assigned deliverer id recieved by controller:", orderId , deliverer_id);
-
-        const assigned_deliver = await assignDelivererService(orderId, deliverer_id);
-
-
-        res.status(201).json({
-            success: true,
-            assigned_deliver
-        });
-
-    }catch(err){
-        res.status(400).json({
-            success: false,
-            message: err.message
-        });
+// The deliverer is the authenticated user; a body deliverer_id is ignored.
+export const assignDelivererController = async (req, res) => {
+    try {
+        const assigned_deliver = await assignDelivererService(parseId(req.params.orderId, "Order ID"), req.user.id);
+        res.status(200).json({ success: true, assigned_deliver });
+    } catch (err) {
+        sendError(res, err, 400);
     }
 }
 
 export const getDelivererInfoController = async (req, res) => {
     try {
-        const orderId = req.params.orderId;
-
-        const deliverer_info = await getDelivererInfoService(orderId);
-
-        res.status(200).json({
-            success: true,
-            deliverer_info
-        });
-
+        const deliverer_info = await getDelivererInfoService(parseId(req.params.orderId, "Order ID"), req.user.id);
+        res.status(200).json({ success: true, deliverer_info });
     } catch (err) {
-        res.status(400).json({
-            success: false,
-            message: err.message
-        });
+        sendError(res, err, 400);
     }
 };
 
-export const getMyOpenOrdersController = async (req,res) => {
+// Users may only list their own orders
+const ownOnly = (req) => {
+    const id = parseId(req.params.user_id, "User ID");
+    if (id !== req.user.id) throw new HttpError(403, "You can only view your own orders");
+    return id;
+};
 
+export const getMyOpenOrdersController = async (req, res) => {
     try {
-
-       
-        const { user_id } = req.params;
-        
-        const result = await getMyOpenOrdersService(user_id);
-
-        return res.status(200).json(result);
-
+        res.status(200).json(await getMyOpenOrdersService(ownOnly(req)));
     } catch (err) {
-
-        console.error(
-            "Get open orders controller error:",
-            err
-        );
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch open orders"
-        });
+        sendError(res, err);
     }
 };
 
-export const getMyOpenDeliveriesController = async(req,res) => {
+export const getMyOpenDeliveriesController = async (req, res) => {
     try {
-
-       const { user_id } = req.params;
-        
-        const result = await getMyOpenDeliveriesService(user_id);
-
-        return res.status(200).json(result);
-
+        res.status(200).json(await getMyOpenDeliveriesService(ownOnly(req)));
     } catch (err) {
-
-        console.error(
-            "Get open orders controller error:",
-            err
-        );
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch open orders"
-        });
+        sendError(res, err);
     }
 }
 
-
-
-export const getOrdersController = async (req , res) => {
-
+export const getOrdersController = async (req, res) => {
     try {
-        const {location} = req.query
-        // const user = req.user?.role
-
-        if(!location){
-            return res.status(400).json({error : "location is required"})
+        const { location } = req.query
+        if (!location) {
+            return res.status(400).json({ success: false, error: "location is required", message: "location is required" })
         }
-
-        const orders = await getOpenOrdersService(location);
-
-        res.json(orders)
-
-
-    }catch(err){
-        res.status(500).json({error : err.message})
+        res.json(await getOpenOrdersService(location))
+    } catch (err) {
+        sendError(res, err);
     }
-
 }
-
-
 
 export const estimateOrder = async (req, res) => {
     try {
-        const { text } = req.body;
+        const { text } = req.body || {};
 
         if (!text || text.trim() === '') {
             return res.status(400).json({ error: 'Order text is required' });
         }
 
         const products = await getAllProductsWithAliases();
-        const result = parseOrderText(text, products);
-
-        res.status(200).json(result);
+        res.status(200).json(parseOrderText(text, products));
     } catch (err) {
         console.error('Error estimating order:', err);
         res.status(500).json({ error: 'Internal server error' });

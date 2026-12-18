@@ -1,23 +1,23 @@
-import { getOpenOrdersService, claimOrderService, updateOrderStatusService } from "../services/orders.services.js";
+import {
+    getOpenOrdersService, assignDelivererService, updateOrderStatusService
+} from "../services/orders.services.js";
+import {
+    setAvailabilityService, getMyAvailabilityService, listAvailableDeliverersService
+} from "../services/deliverer.service.js";
+import { parseId, sendError } from "../utils/errors.js";
 
 export const getFeedController = async (req, res) => {
     try {
-        const orders = await getOpenOrdersService();
-        res.json(orders);
+        res.json(await getOpenOrdersService(req.query.location));
     } catch (err) {
-        console.error('Error fetching feed:', err);
-        res.status(500).json({ success: false, message: err.message });
+        sendError(res, err, 400);
     }
 };
 
+// 409 Conflict is returned when someone else claimed the order first
 export const claimOrderController = async (req, res) => {
     try {
-        const { orderId } = req.params;
-        // For now, using a default deliverer_id (you'll want to get this from session/auth)
-        const deliverer_id = 1;
-        
-        const order = await claimOrderService(orderId, deliverer_id);
-        
+        const order = await assignDelivererService(parseId(req.params.orderId, "Order ID"), req.user.id);
         res.json({
             success: true,
             order_id: order.order_id,
@@ -25,18 +25,14 @@ export const claimOrderController = async (req, res) => {
             message: 'Order claimed successfully'
         });
     } catch (err) {
-        console.error('Error claiming order:', err);
-        res.status(400).json({ success: false, message: err.message });
+        sendError(res, err, 400);
     }
 };
 
 export const updateOrderStatusController = async (req, res) => {
     try {
-        const { orderId } = req.params;
-        const { status } = req.body;
-        
-        const order = await updateOrderStatusService(orderId, status);
-        
+        const order = await updateOrderStatusService(
+            parseId(req.params.orderId, "Order ID"), req.body?.status, req.user.id);
         res.json({
             success: true,
             order_id: order.order_id,
@@ -44,7 +40,31 @@ export const updateOrderStatusController = async (req, res) => {
             message: 'Status updated successfully'
         });
     } catch (err) {
-        console.error('Error updating status:', err);
-        res.status(400).json({ success: false, message: err.message });
+        sendError(res, err, 400);
+    }
+};
+
+export const setAvailabilityController = async (req, res) => {
+    try {
+        const availability = await setAvailabilityService(req.user.id, req.body || {});
+        res.json({ success: true, availability });
+    } catch (err) {
+        sendError(res, err, 400);
+    }
+};
+
+export const getMyAvailabilityController = async (req, res) => {
+    try {
+        res.json({ success: true, availability: await getMyAvailabilityService(req.user.id) });
+    } catch (err) {
+        sendError(res, err);
+    }
+};
+
+export const listAvailableDeliverersController = async (req, res) => {
+    try {
+        res.json({ success: true, deliverers: await listAvailableDeliverersService(req.query.hostel) });
+    } catch (err) {
+        sendError(res, err);
     }
 };

@@ -1,19 +1,25 @@
-import jwt from "jsonwebtoken";
+import { verifyToken } from "../utils/token.js";
 
 export const authMiddleware = (req, res, next) => {
-    const header = req.headers.authorization;
+    const header = req.headers.authorization || "";
+    const [scheme, token] = header.split(" ");
 
-    if (!header) {
-        return res.status(401).json({ message: "No token" });
+    if (scheme !== "Bearer" || !token) {
+        return res.status(401).json({ success: false, message: "No token" });
     }
-
-    const token = header.split(" ")[1];
 
     try {
-        const decoded = jwt.verify(token, "secretkey");
-        req.user = decoded;
+        req.user = verifyToken(token);
         next();
-    } catch (err) {
-        return res.status(401).json({ message: "Invalid token" });
+    } catch {
+        return res.status(401).json({ success: false, message: "Invalid token" });
     }
+};
+
+// Optional coarse role gate (JWT carries the account role).
+export const requireRole = (...roles) => (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+        return res.status(403).json({ success: false, message: "Forbidden" });
+    }
+    next();
 };

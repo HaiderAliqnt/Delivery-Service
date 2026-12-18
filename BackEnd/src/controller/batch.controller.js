@@ -1,197 +1,66 @@
-// controllers/batchController.js
-
 import {
-    createBatches,
-    getAvailableBatches,
-    getBatchDetails,
-    acceptBatch,
-    startBatch,
-    completeOrderInBatch
+    createBatches, getAvailableBatches, getMyBatches, getBatchDetails,
+    acceptBatch, startBatch, completeOrderInBatch
 } from "../services/batch.service.js"
-
-
-// ======================================================
-// CREATE BATCHES
-// ======================================================
+import { parseId, sendError } from "../utils/errors.js";
 
 export const createBatchController = async (req, res) => {
-
     try {
-
-        const result = await createBatches();
-
-        return res.status(201).json(result);
-
+        res.status(201).json(await createBatches());
     } catch (err) {
-
-        console.error("Create batch controller error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to create batches"
-        });
+        sendError(res, err);
     }
 };
 
-
-// ======================================================
-// GET AVAILABLE BATCHES
-// ======================================================
-
-export const getAvailableBatchesController = async (
-    req,
-    res
-) => {
-
+export const getAvailableBatchesController = async (req, res) => {
     try {
-
-        const batches = await getAvailableBatches();
-
-        return res.status(200).json({
-            success: true,
-            batches
-        });
-
+        res.status(200).json({ success: true, batches: await getAvailableBatches() });
     } catch (err) {
-
-        console.error("Get batches controller error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch batches"
-        });
+        sendError(res, err);
     }
 };
 
-
-// ======================================================
-// GET SINGLE BATCH DETAILS
-// ======================================================
-
-export const getBatchDetailsController = async (
-    req,
-    res
-) => {
-
+export const getMyBatchesController = async (req, res) => {
     try {
-
-        const { batchId } = req.params;
-
-        const batch = await getBatchDetails(batchId);
-
-        return res.status(200).json({
-            success: true,
-            batch
-        });
-
+        res.status(200).json({ success: true, batches: await getMyBatches(req.user.id) });
     } catch (err) {
-
-        console.error("Get batch details controller error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch batch details"
-        });
+        sendError(res, err);
     }
 };
 
-
-// ======================================================
-// ACCEPT BATCH
-// ======================================================
-
-export const acceptBatchController = async (
-    req,
-    res
-) => {
-
+export const getBatchDetailsController = async (req, res) => {
     try {
-
-        const { batchId } = req.params;
-
-        const { delivererId } = req.body;
-
-        const batch = await acceptBatch(
-            batchId,
-            delivererId
-        );
-
-        return res.status(200).json({
-            success: true,
-            batch
-        });
-
+        const batch = await getBatchDetails(parseId(req.params.batchId, "Batch ID"));
+        res.status(200).json({ success: true, batch });
     } catch (err) {
-
-        console.error("Accept batch controller error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to accept batch"
-        });
+        sendError(res, err);
     }
 };
 
-
-// ======================================================
-// START BATCH
-// ======================================================
-
-export const startBatchController = async (
-    req,
-    res
-) => {
-
+// deliverer is the authenticated user (body delivererId is ignored)
+export const acceptBatchController = async (req, res) => {
     try {
-
-        const { batchId } = req.params;
-
-        const batch = await startBatch(batchId);
-
-        return res.status(200).json({
-            success: true,
-            batch
-        });
-
+        const batch = await acceptBatch(parseId(req.params.batchId, "Batch ID"), req.user.id);
+        res.status(200).json({ success: true, batch });
     } catch (err) {
-
-        console.error("Start batch controller error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to start batch"
-        });
+        sendError(res, err);
     }
 };
 
-
-// ======================================================
-// COMPLETE ORDER INSIDE BATCH
-// ======================================================
-
-export const completeOrderInBatchController = async (
-    req,
-    res
-) => {
-
+export const startBatchController = async (req, res) => {
     try {
-
-        const { orderId } = req.params;
-
-        const order = await completeOrderInBatch(orderId);
-
-        return res.status(200).json({
-            success: true,
-            order
-        });
-
+        const batch = await startBatch(parseId(req.params.batchId, "Batch ID"), req.user.id);
+        res.status(200).json({ success: true, batch });
     } catch (err) {
+        sendError(res, err);
+    }
+};
 
-        console.error("Complete order controller error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to complete order"
-        });
+export const completeOrderInBatchController = async (req, res) => {
+    try {
+        const order = await completeOrderInBatch(parseId(req.params.orderId, "Order ID"), req.user.id);
+        res.status(200).json({ success: true, order });
+    } catch (err) {
+        sendError(res, err);
     }
 };

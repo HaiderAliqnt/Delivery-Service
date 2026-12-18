@@ -1,42 +1,29 @@
-import { signupService , loginService } from "../services/user.services.js";
+import { signupService, loginService, getProfileService } from "../services/user.services.js";
 import { generateToken } from "../utils/token.js";
+import { sendError } from "../utils/errors.js";
+
 export const signupController = async (req, res) => {
     try {
-        console.log("Controller received req.body:", req.body);
         const user = await signupService(req.body);
-
-        const token = generateToken(user);
-
-        res.status(201).json({
-            success: true,
-            token,
-            role: user.role
-        });
-
+        res.status(201).json({ success: true, token: generateToken(user), role: user.role });
     } catch (err) {
-        res.status(400).json({
-            success: false,
-            message: err.message
-        });
+        sendError(res, err, 400);
     }
 };
+
 export const loginController = async (req, res) => {
     try {
         const user = await loginService(req.body);
-
-        const token = generateToken(user);
-
-        res.json({
-            success: true,
-            token,
-            role: user.role
-        });
-
+        res.json({ success: true, token: generateToken(user), role: user.role });
     } catch (err) {
-        res.status(401).json({
-            success: false,
-            message: err.message
-        });
+        sendError(res, err, 401);
     }
 };
 
+export const profileController = async (req, res) => {
+    try {
+        res.json({ success: true, profile: await getProfileService(req.user.id) });
+    } catch (err) {
+        sendError(res, err);
+    }
+};

@@ -1,77 +1,21 @@
-// routes/batchRoutes.js
-
 import express from "express";
-
 import {
-    createBatchController,
-    getAvailableBatchesController,
-    getBatchDetailsController,
-    acceptBatchController,
-    startBatchController,
+    createBatchController, getAvailableBatchesController, getMyBatchesController,
+    getBatchDetailsController, acceptBatchController, startBatchController,
     completeOrderInBatchController
 } from "../controller/batch.controller.js";
+import { authMiddleware } from "../middleware/auth.middleware.js";
 
 const Batchrouter = express.Router();
 
+Batchrouter.use(authMiddleware);
 
-// ======================================================
-// CREATE BATCHES
-// ======================================================
-
-Batchrouter.post(
-    "/create",
-    createBatchController
-);
-
-
-// ======================================================
-// GET AVAILABLE BATCHES
-// ======================================================
-
-Batchrouter.get(
-    "/available",
-    getAvailableBatchesController
-);
-
-
-// ======================================================
-// GET SINGLE BATCH DETAILS
-// ======================================================
-
-Batchrouter.get(
-    "/:batchId",
-    getBatchDetailsController
-);
-
-
-// ======================================================
-// ACCEPT BATCH
-// ======================================================
-
-Batchrouter.post(
-    "/:batchId/accept",
-    acceptBatchController
-);
-
-
-// ======================================================
-// START BATCH
-// ======================================================
-
-Batchrouter.post(
-    "/:batchId/start",
-    startBatchController
-);
-
-
-// ======================================================
-// COMPLETE ORDER INSIDE BATCH
-// ======================================================
-
-Batchrouter.post(
-    "/orders/:orderId/complete",
-    completeOrderInBatchController
-);
-
+Batchrouter.post("/create", createBatchController);
+Batchrouter.get("/available", getAvailableBatchesController);
+Batchrouter.get("/mine", getMyBatchesController);
+Batchrouter.post("/orders/:orderId/complete", completeOrderInBatchController);
+Batchrouter.get("/:batchId", getBatchDetailsController);
+Batchrouter.post("/:batchId/accept", acceptBatchController);
+Batchrouter.post("/:batchId/start", startBatchController);
 
 export default Batchrouter;
