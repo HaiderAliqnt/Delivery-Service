@@ -1,0 +1,84 @@
+.figma-bottom-nav {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 402px;
+  padding: 0 23px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.figma-bottom-nav__pill {
+  position: relative;
+  width: 100%;
+  height: 58px;
+  background-color: #ffffff;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+}
+
+.figma-bottom-nav__icon-btn {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+
+.figma-bottom-nav__icon-btn:active {
+  transform: scale(0.92);
+}
+
+.figma-bottom-nav__icon {
+  width: 31px;
+  height: 31px;
+  object-fit: contain;
+  display: block;
+}
+
+.figma-bottom-nav__center-btn {
+  position: relative;
+  width: 65px;
+  height: 65px;
+  margin-top: -4px;
+  border: none;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+
+.figma-bottom-nav__center-btn:active {
+  transform: scale(0.94);
+}
+
+.figma-bottom-nav__circle-bg {
+  position: absolute;
+  inset: 0;
+  width: 65px;
+  height: 65px;
+  pointer-events: none;
+}
+
+.figma-bottom-nav__home-icon {
+  position: relative;
+  z-index: 1;
+  width: 31px;
+  height: 31px;
+  object-fit: contain;
+  transform: scaleX(-1);
+}

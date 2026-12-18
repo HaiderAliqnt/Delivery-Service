@@ -1,43 +1,38 @@
-import { useEffect } from 'react'
-import {useNavigate} from 'react-router-dom'
-import './title_page.css'
-import pixelart1 from './pixelart1.png'; 
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import './title_page.css';
+import mascot from '../../assets/figma/mascot.png';
 
-function Title_page(){
+function Title_page() {
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      navigate('/login');
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [navigate]);
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-          navigate('/login'); 
-        }
-        , 3000);
-        return () => clearTimeout(timer);
-        }, [navigate]);
-    
+  return (
+    <div
+      id="title-page-container"
+      className="figma-screen figma-screen--auth title-screen"
+      onClick={() => navigate('/login')}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') navigate('/login');
+      }}
+    >
+      <div className="title-screen__header">
+        <h1 className="title-screen__logo">GIK GO!</h1>
+      </div>
 
-
-
-    return (
-        <>
-            <div id="title-page-container">
-                <div id="title-page">
-                    <div id="title-section">
-                        <h1>GIK GO!</h1>
-                    </div>
-                    <div id="avatar-section">
-                        <div id="avatar-container">
-                            <img src={pixelart1} id="avatar"></img>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </>
-    )
-
-
-
-
+      <div className="title-screen__sheet">
+        <img src={mascot} alt="GIK GO delivery mascot" className="title-screen__mascot" />
+      </div>
+    </div>
+  );
 }
-export default Title_page
+
+export default Title_page;

@@ -1,20 +1,28 @@
 import React from 'react';
+import avatarImg from '../../assets/figma/avatar.png';
 import './OrderCard.css';
 
 function OrderCard({ order, onClaim }) {
+  const orderId = order?.order_id ?? '—';
+  const totalPrice = order?.total_price ? `Rs ${order.total_price}` : 'total price';
+  const hostel = order?.delivery_hostel || 'hostel 10';
+
   return (
-    <div className="order-card" onClick={onClaim}>
-      <div className="order-header">
-        <span className="order-store">{order.store}</span>
-        <span className="order-customer">@{order.customer_name}</span>
+    <button
+      type="button"
+      className="figma-order-card"
+      onClick={() => onClaim && onClaim(orderId)}
+    >
+      <div className="figma-order-card__info">
+        <span className="figma-order-card__id">ORDER #{orderId}</span>
+        <span className="figma-order-card__meta">{totalPrice}</span>
+        <span className="figma-order-card__meta">{hostel}</span>
       </div>
-      <div className="order-body">
-        <p className="order-preview">Hostel : {order.delivery_hostel}</p>
-        <p className="order-preview">Items : {order.special_instructions}</p>
-        <p className="order-preview">Room : {order.delivery_room}</p>
-        <p className="order-preview">Total : {order.total_price}</p>
+
+      <div className="figma-order-card__avatar-wrap">
+        <img src={avatarImg} alt="Customer avatar" className="figma-order-card__avatar" />
       </div>
-    </div>
+    </button>
   );
 }
 

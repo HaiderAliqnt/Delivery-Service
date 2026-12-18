@@ -1,96 +1,125 @@
-.page-container {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+.home-screen {
+  justify-content: flex-start;
+  padding-top: 40px;
 }
 
-.home-content {
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  flex: 1;
+.home-screen__heading {
+  font-size: 58px;
+  max-width: 353px;
+  margin-bottom: 52px;
 }
 
-.home-greeting {
-  font-family: "Jersey 25", monospace;
-  font-size: 3.5rem;
-  margin: 0 0 24px 0;
-  text-align: center;
-  background-color: var(--bg-card);
-  color: white;
-  border-radius: 20px;
-  height: 80px;
-  line-height: 80px;
-  white-space: nowrap;
-  padding: 0 16px;
-  overflow: hidden;
-}
-
-.highlight-order {
-  color: #151515; /* Dark grey for the word 'order' */
-  margin-left: 12px;
-}
-
-.highlight-deliver {
-  color: #151515; /* Dark grey for the word 'deliver' */
-  margin-left: 12px;
-}
-
-.section-label {
-  color: white;
-  font-size: 2.5rem;
-  font-family: "Jersey 25", monospace;
-  margin: 16px 0 24px 0;
-  text-transform: uppercase;
-}
-
-.section-label.align-center {
-  text-align: center;
-}
-
-.store-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.home-divider {
-  display: none; /* No divider in figma */
-}
-
-.mode-toggle-container {
-  margin-top: auto;
-  border: none;
-  background-color: var(--bg-card);
-  border-radius: 20px;
-  padding: 24px;
+.home-carousel {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 24px;
 }
 
-.mode-toggle-title {
-  font-family: "Jersey 25", monospace;
-  font-size: 2.5rem;
-  color: white;
-  margin: 0 0 16px 0;
+.home-carousel__card {
+  width: 297px;
+  height: 289px;
+  background-color: #1d1d1d;
+  border: none;
+  border-radius: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, background-color 0.15s ease;
 }
 
-.mode-toggle-button {
-  background-color: #151515;
-  color: white;
+.home-carousel__card:hover {
+  background-color: #262626;
+}
+
+.home-carousel__card:active {
+  transform: scale(0.97);
+}
+
+.home-carousel__img {
+  width: 141px;
+  height: 183px;
+  object-fit: contain;
+  display: block;
+}
+
+.home-carousel__label {
+  font-family: var(--font-family);
+  font-size: 48px;
+  line-height: 1;
+  color: #ffffff;
+  text-align: center;
+}
+
+.home-carousel__controls {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.home-carousel__arrow {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: var(--font-family);
+  font-size: 36px;
+  line-height: 1;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.home-carousel__arrow:active {
+  transform: scale(0.88);
+}
+
+.home-carousel__dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-carousel__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background-color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.home-carousel__dot--active {
+  background-color: #ffffff;
+  transform: scale(1.2);
+}
+
+.home-screen__quick-actions {
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
+}
+
+.home-screen__pill-btn {
+  background-color: rgba(29, 29, 29, 0.85);
+  color: #ffffff;
   border: none;
   border-radius: 20px;
-  padding: 0 32px;
-  height: 60px;
-  font-family: "Jersey 25", monospace;
-  font-size: 2.5rem;
+  padding: 8px 18px;
+  font-family: var(--font-family);
+  font-size: 20px;
   cursor: pointer;
-  transition: opacity 0.2s;
-  text-transform: uppercase;
+  transition: background-color 0.15s ease;
 }
 
-.mode-toggle-button:hover {
-  opacity: 0.8;
+.home-screen__pill-btn:hover {
+  background-color: #1d1d1d;
 }
