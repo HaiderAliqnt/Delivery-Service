@@ -26,14 +26,22 @@
 .searching-screen__order-tag {
   margin-top: 12px;
   font-size: 22px;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
 }
 
-@keyframes figmaFloat {
-  0%, 100% {
-    transform: translateY(0);
+@media (min-width: 768px) {
+  .searching-screen {
+    justify-content: center;
   }
-  50% {
-    transform: translateY(-8px);
+
+  .searching-screen__title {
+    max-width: 680px;
+    font-size: 66px;
+    margin-bottom: 32px;
+  }
+
+  .searching-screen__mascot {
+    width: 260px;
+    height: 350px;
   }
 }

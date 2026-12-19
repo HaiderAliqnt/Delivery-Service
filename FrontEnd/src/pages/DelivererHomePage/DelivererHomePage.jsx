@@ -74,6 +74,7 @@ function DelivererHomePage() {
 
       <div className="home-carousel">
         <button
+          key={activeZone.value}
           type="button"
           className="home-carousel__card"
           onClick={handleZoneClick}
@@ -136,13 +137,6 @@ function DelivererHomePage() {
           onClick={toggleOnline}
         >
           {online ? 'Online' : 'Offline'}
-        </button>
-        <button
-          type="button"
-          className="home-screen__pill-btn"
-          onClick={() => navigate('/home')}
-        >
-          Order Mode
         </button>
       </div>
 

@@ -46,6 +46,7 @@ function HomePage() {
 
       <div className="home-carousel">
         <button
+          key={activeStore.value}
           type="button"
           className="home-carousel__card"
           onClick={handleStoreSelect}
@@ -99,13 +100,6 @@ function HomePage() {
           onClick={() => navigate('/myOpenOrders')}
         >
           My Orders
-        </button>
-        <button
-          type="button"
-          className="home-screen__pill-btn"
-          onClick={() => navigate('/home/deliverer')}
-        >
-          Deliver Mode
         </button>
       </div>
 

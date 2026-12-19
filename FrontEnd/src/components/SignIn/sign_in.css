@@ -9,6 +9,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  animation: figmaSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .signin-screen__title {
@@ -35,12 +36,20 @@
   height: 60px;
   background-color: #ffffff;
   color: #151515;
-  border: none;
+  border: 2px solid transparent;
   border-radius: 20px;
   padding: 0 24px;
   font-family: var(--font-family);
   font-size: 22px;
   outline: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.signin-screen__input:focus {
+  transform: translateY(-2px);
+  border-color: #151515;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
 }
 
 .signin-screen__input::placeholder {
@@ -59,15 +68,17 @@
   font-size: 20px;
   cursor: pointer;
   margin-top: 4px;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
 }
 
 .signin-screen__enter-btn:hover {
   background-color: #292929;
+  transform: translateY(-2px);
 }
 
 .signin-screen__enter-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 .signin-screen__sheet {
@@ -82,6 +93,8 @@
   align-items: center;
   justify-content: flex-start;
   gap: 44px;
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.35);
+  animation: figmaSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 .signin-screen__first-time {
@@ -112,13 +125,54 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
 }
 
 .signin-screen__signup-btn:hover {
   background-color: #d03c3c;
+  transform: translateY(-2px) scale(1.03);
 }
 
 .signin-screen__signup-btn:active {
   transform: scale(0.96);
+}
+
+@media (min-width: 768px) {
+  .signin-screen {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 64px;
+    padding: 48px;
+  }
+
+  .signin-screen__top {
+    width: auto;
+    min-width: 360px;
+  }
+
+  .signin-screen__title {
+    font-size: 110px;
+    margin-bottom: 48px;
+  }
+
+  .signin-screen__form {
+    max-width: 360px;
+    gap: 28px;
+  }
+
+  .signin-screen__enter-btn {
+    width: 150px;
+    height: 48px;
+    font-size: 24px;
+  }
+
+  .signin-screen__sheet {
+    width: 340px;
+    min-height: 360px;
+    border-radius: 32px;
+    margin-top: 0;
+    justify-content: center;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.4);
+  }
 }

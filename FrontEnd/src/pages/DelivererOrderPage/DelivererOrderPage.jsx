@@ -1,11 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import NavBar from '../../components/NavBar/NavBar';
-import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import BottomNav from "../../components/BottomNav/BottomNav";
 import { updateOrderStatus } from "../../api/deliverer";
 import { getStatus } from "../../api/orders";
-import './DelivererOrderPage.css';
-import "../ErrorPanel/ErrorPanel.css";
+import "./DelivererOrderPage.css";
 
 function DelivererOrderPage() {
   const { id } = useParams();
@@ -22,13 +20,18 @@ function DelivererOrderPage() {
       .then((data) => {
         if (mounted) {
           const o = data?.order_status ?? data;
-          const lines = (o.items?.length
+          const lines = o.items?.length
             ? o.items.map((i) => `${i.quantity}x ${i.name}`)
-            : String(o.special_instructions || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
+            : String(o.special_instructions || "")
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .filter(Boolean);
           setOrder({
             ...o,
             store: o.pickup_location,
-            delivery_location: [o.delivery_hostel, o.delivery_room].filter(Boolean).join(', Room '),
+            delivery_location: [o.delivery_hostel, o.delivery_room]
+              .filter(Boolean)
+              .join(", Room "),
             instructions: o.special_instructions,
             items: lines,
           });
@@ -37,85 +40,125 @@ function DelivererOrderPage() {
       })
       .catch(() => {
         if (mounted) {
-          setError('FAILED TO LOAD ORDER DETAILS.');
+          setError("Failed to load order details.");
           setLoading(false);
         }
       });
-    return () => (mounted = false);
+    return () => {
+      mounted = false;
+    };
   }, [id]);
 
   const handleAction = async () => {
     if (!order) return;
-    
+
     setActionLoading(true);
+    setError(null);
     let newStatus = order.status;
-    
-    if (order.status === 'claimed') newStatus = 'picked_up';
-    else if (order.status === 'picked_up') newStatus = 'delivered';
+
+    if (order.status === "claimed") newStatus = "picked_up";
+    else if (order.status === "picked_up") newStatus = "delivered";
 
     try {
       await updateOrderStatus(id, newStatus);
-      if (newStatus === 'delivered') {
-        alert('DELIVERY COMPLETED!');
-        navigate('/home/deliverer');
+      if (newStatus === "delivered") {
+        navigate("/orderDelivered");
       } else {
         setOrder({ ...order, status: newStatus });
       }
     } catch (err) {
-      setError((err.message || 'FAILED TO UPDATE STATUS.').toUpperCase());
+      setError(err.message || "Failed to update order status.");
     } finally {
       setActionLoading(false);
     }
   };
 
   const getActionText = () => {
-    if (order?.status === 'claimed') return 'MARK AS PICKED UP';
-    if (order?.status === 'picked_up') return 'MARK AS DELIVERED';
-    if (order?.status === 'delivered') return 'COMPLETED';
-    return 'UNKNOWN STATE';
+    if (order?.status === "claimed") return "Mark as Picked Up";
+    if (order?.status === "picked_up") return "Mark as Delivered";
+    if (order?.status === "delivered") return "Completed";
+    return "Update Status";
   };
 
-  if (loading) return <LoadingPixel />;
-
   return (
-    <div className="page-container">
-      <NavBar title={`ORDER ${id}`} />
+    <div className="figma-screen deliv-order-screen">
+      <div className="deliv-order-header">
+        <h1 className="figma-heading">Order #{id}</h1>
+        {order?.store && <p className="deliv-order-sub">{order.store}</p>}
+      </div>
 
-      <div className="page-content" style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: '24px' }}>
-        {error && <div className="error-panel">{error}</div>}
+      {error && (
+        <div className="figma-panel deliv-order-error">
+          <p>{error}</p>
+        </div>
+      )}
 
-        {order && (
-          <>
-            <div className="delivery-details-card">
-              <p className="detail-row"><span className="detail-label">STORE:</span> {order.store}</p>
-              <p className="detail-row"><span className="detail-label">CUSTOMER:</span> {order.customer_name}</p>
-              <p className="detail-row"><span className="detail-label">LOCATION:</span> {order.delivery_location}</p>
-              <p className="detail-row"><span className="detail-label">NOTES:</span> {order.instructions || '-'}</p>
-            </div>
+      {loading ? (
+        <div className="figma-panel deliv-order-loading">
+          <p>Loading order details...</p>
+        </div>
+      ) : (
+        order && (
+          <div className="figma-two-col deliv-order-grid">
+            {/* Left Panel: Delivery Details & Action */}
+            <div className="figma-panel deliv-details-panel">
+              <div className="deliv-panel-top">
+                <span className="deliv-eyebrow">DELIVERY DETAILS</span>
+                <span className={`deliv-status-badge deliv-status-badge--${order.status}`}>
+                  {String(order.status || "").replace("_", " ").toUpperCase()}
+                </span>
+              </div>
 
-            <p className="section-label">ITEMS</p>
-            <div className="items-list">
-              {order.items?.map((item, idx) => (
-                <div key={idx} className="item-row">- {item}</div>
-              ))}
-            </div>
+              <div className="deliv-info-list">
+                <div className="figma-panel__row">
+                  <span className="figma-panel__label">Store</span>
+                  <span className="deliv-info-val">{order.store || "-"}</span>
+                </div>
+                <div className="figma-panel__row">
+                  <span className="figma-panel__label">Customer</span>
+                  <span className="deliv-info-val">{order.customer_name || "-"}</span>
+                </div>
+                <div className="figma-panel__row">
+                  <span className="figma-panel__label">Location</span>
+                  <span className="deliv-info-val">{order.delivery_location || "-"}</span>
+                </div>
+                <div className="figma-panel__row">
+                  <span className="figma-panel__label">Notes</span>
+                  <span className="deliv-info-val">{order.instructions || "-"}</span>
+                </div>
+              </div>
 
-            <div className="status-indicator">
-              STATUS: <span className="highlight-status">{order.status}</span>
-            </div>
-
-            <div className="order-actions">
-              <button 
-                className={`action-btn ${order.status === 'delivered' ? 'disabled' : ''}`}
+              <button
+                type="button"
+                className="figma-red-btn deliv-action-btn"
                 onClick={handleAction}
-                disabled={order.status === 'delivered' || actionLoading}
+                disabled={order.status === "delivered" || actionLoading}
               >
-                {actionLoading ? 'UPDATING...' : getActionText()}
+                {actionLoading ? "Updating..." : getActionText()}
               </button>
             </div>
-          </>
-        )}
-      </div>
+
+            {/* Right Panel: Items List */}
+            <div className="figma-panel deliv-items-panel">
+              <span className="deliv-eyebrow">ORDER ITEMS</span>
+              {order.items?.length > 0 ? (
+                <ul className="deliv-items-list">
+                  {order.items.map((item, idx) => (
+                    <li key={idx} className="deliv-item-row">
+                      <span className="deliv-item-bullet" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="deliv-empty-items">No itemized details provided.</p>
+              )}
+            </div>
+          </div>
+        )
+      )}
+
+      <BottomNav />
     </div>
   );
 }

@@ -11,12 +11,17 @@
   gap: 16px;
   cursor: pointer;
   text-align: left;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+  animation: figmaSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.18s ease,
+              box-shadow 0.18s ease;
 }
 
 .figma-order-card:hover {
-  background-color: #272727;
+  background-color: #282828;
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
 }
 
 .figma-order-card:active {

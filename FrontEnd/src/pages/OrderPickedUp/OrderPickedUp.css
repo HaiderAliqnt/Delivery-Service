@@ -1,94 +1,42 @@
-/* OrderPickedUp — matches OrderPicked_up_page_deliverer_pov.jpg */
-
-.picked-container {
-    background-color: var(--bg-primary);
-    min-height: 100vh;
-    color: var(--text-primary);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px;
-    gap: 24px;
-    font-family: var(--font-family);
+.picked-deliverer__title {
+  margin-bottom: 28px;
 }
 
-/* Store header */
-.picked-container .store-name {
-    width: 100%;
-    background-color: var(--bg-card);
-    border-radius: 15px;
-    color: var(--text-primary);
-    text-align: center;
-    font-size: 2.5rem;
-    font-family: var(--font-family);
-    padding: 28px 16px;
-    text-transform: uppercase;
-    margin-bottom: 0;
+.picked-deliverer__card {
+  max-width: 440px;
+  align-items: center;
 }
 
-/* Title */
-.picked-container h2 {
-    margin: 8px 0;
-    font-size: 2rem;
-    font-family: var(--font-family);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    width: 100%;
+.picked-deliverer__card .figma-panel__row {
+  width: 100%;
 }
 
-/* Map placeholder */
-.map-placeholder {
-    width: 100%;
-    height: 200px;
-    background-color: #e0e0e0;
-    border-radius: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #666;
-    font-family: var(--font-family);
-    font-size: 1.2rem;
-    overflow: hidden;
+.picked-deliverer__mascot {
+  width: 120px;
+  height: 160px;
+  object-fit: contain;
+  animation: figmaFloat 2.2s ease-in-out infinite;
 }
 
-/* Timer card */
-.timer-card {
-    margin-top: auto;
-    width: 100%;
-    background-color: var(--bg-card);
-    border-radius: 15px;
-    padding: 24px;
-    text-align: center;
-    font-family: var(--font-family);
+.picked-deliverer__timer {
+  width: 100%;
+  background-color: #292929;
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
 }
 
-.timer-card h3 {
-    margin: 0 0 12px 0;
-    font-size: 2rem;
-    font-family: var(--font-family);
-    text-transform: uppercase;
+.picked-deliverer__clock {
+  font-size: 46px;
+  line-height: 1;
+  color: #ffffff;
 }
 
-.timer-card p {
-    font-size: 1.5rem;
-    font-family: var(--font-family);
-    margin: 0;
-}
-
-/* Delivered button */
-.delivered-btn {
-    background-color: var(--accent-green);
-    color: var(--text-primary);
-    border: none;
-    border-radius: 15px;
-    padding: 14px 40px;
-    font-size: 1.5rem;
-    font-family: var(--font-family);
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: opacity 0.2s;
-}
-
-.delivered-btn:hover {
-    opacity: 0.85;
+.picked-deliverer__btn {
+  width: 100%;
+  margin-top: 8px;
 }

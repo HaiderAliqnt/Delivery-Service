@@ -1,38 +1,46 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import NavBar from '../../components/NavBar/NavBar';
-import StoreButton from '../../components/StoreButton/StoreButton';
+import BottomNav from '../../components/BottomNav/BottomNav';
+import shopIcon from '../../assets/figma/shop_icon.png';
+import { setStore } from '../../utils/auth';
 import './ShopSelectPage.css';
 
-const SHOPS = ['TAHIR KHAN', 'AMIR KHAN', 'BANNU BEEF', 'BIRYANI'];
+const SHOPS = [
+  { label: 'Tahir Khan', value: 'Tahir Khan' },
+  { label: 'Amir Khan', value: 'Amir Khan' },
+  { label: 'Bannu Beef', value: 'Bannu Beef' },
+  { label: 'Naseeb Biryani', value: 'Naseeb Biryani' },
+];
 
 function ShopSelectPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { store } = location.state || { store: 'OUTSIDE GIK' };
+  const { store } = location.state || { store: 'Outside GIK' };
 
   const handleShopClick = (shop) => {
-    navigate('/order/new', { state: { store, shop } });
+    setStore(shop.value);
+    navigate('/order/new', { state: { store, shop: shop.value } });
   };
 
   return (
-    <div className="page-container">
-      <NavBar title={store} />
+    <div className="figma-screen shop-select-screen">
+      <h1 className="figma-heading shop-select-screen__title">Choose Shop</h1>
 
-      <div className="shop-select-content">
-        <p className="section-label">CHOOSE SHOP</p>
-
-        <div className="shop-card-container">
-
-          {SHOPS.map((shop) => (
-            <StoreButton
-              key={shop}
-              label={shop}
-              onClick={() => handleShopClick(shop)}
-            />
-          ))}
-        </div>
+      <div className="figma-card-grid shop-select-grid">
+        {SHOPS.map((shop) => (
+          <button
+            key={shop.value}
+            type="button"
+            className="shop-tile-card"
+            onClick={() => handleShopClick(shop)}
+          >
+            <img src={shopIcon} alt={shop.label} className="shop-tile-card__img" />
+            <span className="shop-tile-card__label">{shop.label}</span>
+          </button>
+        ))}
       </div>
+
+      <BottomNav />
     </div>
   );
 }
