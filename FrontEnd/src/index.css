@@ -26,7 +26,8 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: var(--font-family);
-  background-color: #120606;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -34,17 +35,15 @@ html, body {
 
 #root {
   width: 100%;
-  max-width: 402px;
-  margin: 0 auto;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--bg-gradient);
   position: relative;
   overflow-x: hidden;
-  box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
 }
 
+/* Shared screen container — mobile-first, scales cleanly to desktop */
 .figma-screen {
   width: 100%;
   min-height: 100svh;
@@ -52,8 +51,9 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 36px 24px 112px;
+  padding: 36px 24px 116px;
   position: relative;
+  animation: figmaFadeIn 0.35s ease-out both;
 }
 
 .figma-screen--auth {
@@ -70,6 +70,7 @@ html, body {
   text-align: center;
   margin: 0;
   word-break: break-word;
+  animation: figmaSlideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .figma-dark-btn {
@@ -86,13 +87,99 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.16s ease,
+              box-shadow 0.16s ease;
 }
 
 .figma-dark-btn:hover {
   background-color: #2b2b2b;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36);
 }
 
 .figma-dark-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
+}
+
+/* Global Animations */
+@keyframes figmaFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes figmaSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes figmaSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes figmaPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes figmaFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes figmaPulseDot {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0.5));
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.22);
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+  }
+}
+
+@media (min-width: 768px) {
+  .figma-screen {
+    padding: 52px 48px 128px;
+  }
+
+  .figma-heading {
+    font-size: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

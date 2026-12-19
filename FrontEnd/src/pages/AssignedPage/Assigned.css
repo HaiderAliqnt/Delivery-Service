@@ -12,6 +12,11 @@
   cursor: pointer;
 }
 
+.assigned-screen__card-wrap:hover .chose-card {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.44);
+}
+
 .assigned-screen__card {
   min-height: 360px;
   justify-content: flex-start;
@@ -32,6 +37,7 @@
   margin-top: 38px;
   display: flex;
   align-items: center;
+  animation: figmaSlideUp 0.5s ease 0.15s both;
 }
 
 .assigned-progress__track {
@@ -47,6 +53,7 @@
   height: 100%;
   background-color: #1d1d1d;
   border-radius: 4px;
+  transition: width 0.4s ease;
 }
 
 .assigned-progress__dot {
@@ -57,4 +64,11 @@
   width: 19px;
   height: 19px;
   display: block;
+  animation: figmaPulseDot 2s ease-in-out infinite;
+}
+
+@media (min-width: 768px) {
+  .assigned-progress {
+    width: 360px;
+  }
 }

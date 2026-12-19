@@ -46,6 +46,7 @@ function HomePage() {
 
       <div className="home-carousel">
         <button
+          key={activeStore.value}
           type="button"
           className="home-carousel__card"
           onClick={handleStoreSelect}

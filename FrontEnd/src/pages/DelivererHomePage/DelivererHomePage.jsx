@@ -74,6 +74,7 @@ function DelivererHomePage() {
 
       <div className="home-carousel">
         <button
+          key={activeZone.value}
           type="button"
           className="home-carousel__card"
           onClick={handleZoneClick}

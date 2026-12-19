@@ -14,6 +14,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  animation: figmaPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 
 .home-carousel__card {
@@ -29,12 +30,17 @@
   gap: 8px;
   padding: 20px;
   cursor: pointer;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-  transition: transform 0.14s ease, background-color 0.15s ease;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+  animation: figmaPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.18s ease,
+              box-shadow 0.18s ease;
 }
 
 .home-carousel__card:hover {
   background-color: #262626;
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.44);
 }
 
 .home-carousel__card:active {
@@ -46,6 +52,11 @@
   height: 183px;
   object-fit: contain;
   display: block;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-carousel__card:hover .home-carousel__img {
+  transform: translateY(-4px) scale(1.04);
 }
 
 .home-carousel__label {
@@ -71,9 +82,13 @@
   font-family: var(--font-family);
   font-size: 36px;
   line-height: 1;
-  padding: 4px 10px;
+  padding: 4px 12px;
   cursor: pointer;
-  transition: transform 0.12s ease;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.home-carousel__arrow:hover {
+  transform: scale(1.18);
 }
 
 .home-carousel__arrow:active {
@@ -94,32 +109,76 @@
   padding: 0;
   background-color: rgba(255, 255, 255, 0.45);
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.home-carousel__dot:hover {
+  background-color: rgba(255, 255, 255, 0.8);
 }
 
 .home-carousel__dot--active {
   background-color: #ffffff;
-  transform: scale(1.2);
+  transform: scale(1.3);
 }
 
 .home-screen__quick-actions {
   margin-top: 24px;
   display: flex;
-  gap: 12px;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .home-screen__pill-btn {
-  background-color: rgba(29, 29, 29, 0.85);
+  background-color: rgba(29, 29, 29, 0.88);
   color: #ffffff;
   border: none;
   border-radius: 20px;
-  padding: 8px 18px;
+  padding: 10px 22px;
   font-family: var(--font-family);
-  font-size: 20px;
+  font-size: 22px;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, background-color 0.16s ease;
 }
 
 .home-screen__pill-btn:hover {
   background-color: #1d1d1d;
+  transform: translateY(-2px);
+}
+
+.home-screen__pill-btn:active {
+  transform: scale(0.96);
+}
+
+@media (min-width: 768px) {
+  .home-screen {
+    justify-content: center;
+    padding-top: 48px;
+  }
+
+  .home-screen__heading {
+    font-size: 68px;
+    max-width: 680px;
+    margin-bottom: 42px;
+  }
+
+  .home-carousel__card {
+    width: 360px;
+    height: 320px;
+    border-radius: 54px;
+  }
+
+  .home-carousel__img {
+    width: 164px;
+    height: 204px;
+  }
+
+  .home-carousel__label {
+    font-size: 54px;
+  }
+
+  .home-carousel__arrow {
+    font-size: 42px;
+  }
 }
