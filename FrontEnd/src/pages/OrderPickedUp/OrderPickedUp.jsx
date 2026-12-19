@@ -1,18 +1,17 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-// import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api"; // Not installed
-import { getStatus } from "../../api/orders";
-import { getOrderID , setTime } from "../../utils/auth";
-import NavBar from "../../components/NavBar/NavBar";
-import { updateOrderStatus } from "../../api/orders";
-import "./OrderPickedUp.css";
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import BottomNav from '../../components/BottomNav/BottomNav';
+import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
+import mascot from '../../assets/figma/mascot.png';
+import { getStatus, updateOrderStatus } from '../../api/orders';
+import { getOrderID, setTime } from '../../utils/auth';
+import './OrderPickedUp.css';
 
-// ⚠️ Replace with dynamic coords later
-const defaultCenter = {
-  lat: 33.6844,
-  lng: 73.0479
-};
-//THIS IS FOR THE DELIVERER INTERFACE
+function formatTimer(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
 
 function OrderPickedUpPage() {
   const navigate = useNavigate();
@@ -23,15 +22,19 @@ function OrderPickedUpPage() {
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
-    if (!orderId) return;
+    if (!orderId) {
+      setLoading(false);
+      return;
+    }
 
     const fetchOrder = async () => {
       try {
         const data = await getStatus(orderId);
         const orderData = data?.order_status ?? data;
         setOrder(orderData);
-        setLoading(false);
-      } catch {
+      } catch (err) {
+        console.error(err);
+      } finally {
         setLoading(false);
       }
     };
@@ -39,66 +42,64 @@ function OrderPickedUpPage() {
     fetchOrder();
   }, [orderId]);
 
-  //  Timer logic
   useEffect(() => {
     const interval = setInterval(() => {
-      setSeconds(prev => prev + 1);
+      setSeconds((prev) => prev + 1);
     }, 1000);
-
     return () => clearInterval(interval);
   }, []);
 
-  // persist elapsed time so the "delivered" screens can show it
   useEffect(() => {
     setTime(seconds);
   }, [seconds]);
 
-
- const handleDelivered = async (e) => {
-  e.preventDefault();
-
-  try {
-    const data = await updateOrderStatus(orderId, 'delivered');
-    navigate("/order/delivered");
-  } catch (err) {
-    console.error(err);
-  }
-};
-
-  if (loading) return <p>Loading...</p>;
-  if (!order) return <p>No order found..</p>;
+  const handleDelivered = async (e) => {
+    e.preventDefault();
+    try {
+      await updateOrderStatus(orderId, 'delivered');
+      navigate('/order/delivered');
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   return (
-    <>
-      <NavBar />
+    <div className="figma-screen picked-deliverer-screen">
+      <h1 className="figma-heading picked-deliverer__title">Order Picked Up</h1>
 
-      <div className="picked-container">
+      {loading && <LoadingPixel />}
 
-        {/* Store */}
-        <div className="store-name">
-          {order.pickup_location}
+      {!loading && order && (
+        <div className="figma-panel picked-deliverer__card">
+          <img src={mascot} alt="On the way" className="picked-deliverer__mascot" />
+          <div className="figma-panel__row">
+            <span className="figma-panel__label">Pickup</span>
+            <span>{order.pickup_location}</span>
+          </div>
+          <div className="figma-panel__row">
+            <span className="figma-panel__label">Dropoff</span>
+            <span>
+              {order.delivery_hostel}
+              {order.delivery_room ? ` (${order.delivery_room})` : ''}
+            </span>
+          </div>
+          <div className="picked-deliverer__timer">
+            <span className="figma-panel__label">ELAPSED TIME</span>
+            <span className="picked-deliverer__clock">{formatTimer(seconds)}</span>
+          </div>
+
+          <button
+            type="button"
+            className="figma-red-btn picked-deliverer__btn"
+            onClick={handleDelivered}
+          >
+            Mark as Delivered
+          </button>
         </div>
+      )}
 
-        <h2>ORDER PICKED UP</h2>
-
-        {/* Map Placeholder */}
-        <div className="map-placeholder">
-          MAP WILL BE SHOWN HERE
-        </div>
-
-        {/* Timer */}
-        <div className="timer-card">
-          <h3>TIMER STARTED</h3>
-          <p>{seconds}s</p>
-        </div>
-
-        {/* Delivered Button */}
-        <button type="button" className="delivered-btn" onClick={handleDelivered}>
-          DELIVERED
-        </button>
-
-      </div>
-    </>
+      <BottomNav />
+    </div>
   );
 }
 

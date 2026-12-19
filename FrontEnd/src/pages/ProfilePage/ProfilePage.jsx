@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import NavBar from '../../components/NavBar/NavBar';
+import BottomNav from '../../components/BottomNav/BottomNav';
 import LoadingPixel from '../../components/LoadingPixel/LoadingPixel';
-import { getProfile } from "../../api/profile";
-import { logout } from "../../utils/auth";
-import { closeSocket } from "../../api/socket.js";
+import avatarImg from '../../assets/figma/avatar.png';
+import { getProfile } from '../../api/profile';
+import { logout } from '../../utils/auth';
+import { closeSocket } from '../../api/socket.js';
 import './ProfilePage.css';
-import "../ErrorPanel/ErrorPanel.css";
+import '../ErrorPanel/ErrorPanel.css';
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -30,7 +31,9 @@ function ProfilePage() {
           setLoading(false);
         }
       });
-    return () => (mounted = false);
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const handleLogout = () => {
@@ -39,76 +42,127 @@ function ProfilePage() {
     navigate('/');
   };
 
-  if (loading) return <LoadingPixel />;
-
   return (
-    <div className="page-container">
-      <NavBar title="PROFILE" />
+    <div className="figma-screen profile-screen">
+      <div className="profile-shell">
+        <div className="profile-topbar">
+          <h1 className="figma-heading profile-screen__title">Profile</h1>
+        </div>
 
-      <div className="page-content" style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: '24px' }}>
+        {loading && <LoadingPixel />}
         {error && <div className="error-panel">{error}</div>}
 
-        {profile && (
-          <>
-            <div className="profile-header">
-              <div className="profile-avatar">
-                {profile.avatar ? (
-                  <img src={profile.avatar} alt="avatar" />
-                ) : (
-                  <div className="avatar-placeholder-large" />
-                )}
-              </div>
-              <div className="profile-titles">
-                <h1 className="profile-name">{profile.name}</h1>
-                <p className="profile-role">{profile.role}</p>
-              </div>
-            </div>
-
-            <p className="section-label">STATS</p>
-            <div className="stats-grid">
-              <div className="stat-box">
-                <p className="stat-label">RATING</p>
-                <p className="stat-value">⭐ {profile.rating ?? '—'}</p>
-              </div>
-              <div className="stat-box">
-                <p className="stat-label">TRUST SCORE</p>
-                <p className="stat-value">{profile.trustScore}</p>
-              </div>
-              <div className="stat-box">
-                <p className="stat-label">PLACED</p>
-                <p className="stat-value">{profile.stats.ordersPlaced}</p>
-              </div>
-              <div className="stat-box">
-                <p className="stat-label">DELIVERED</p>
-                <p className="stat-value">{profile.stats.ordersDelivered}</p>
-              </div>
-            </div>
-
-            {profile.role === 'deliverer' && (
-              <div className="earnings-box border-box">
-                <p className="stat-label">EARNINGS</p>
-                <p className="stat-value highlight-green">PKR {profile.stats.earnings}</p>
-              </div>
-            )}
-
-            <p className="section-label">RECENT ACTIVITY</p>
-            <div className="activity-list border-box">
-              {profile.recentActivity?.map((activity) => (
-                <div key={activity.id} className="activity-item">
-                  {activity.label}
+        {!loading && profile && (
+          <div className="profile-dashboard">
+            {/* Left Column: Identity & Quick Actions */}
+            <aside className="profile-sidebar">
+              <div className="profile-identity-wrap">
+                <div className="profile-avatar-ring">
+                  <img
+                    src={profile.avatar || avatarImg}
+                    alt={profile.name || 'Profile avatar'}
+                    className="profile-avatar-img"
+                  />
                 </div>
-              ))}
-              {(!profile.recentActivity || profile.recentActivity.length === 0) && (
-                <p className="muted-text margin-0">NO RECENT ACTIVITY</p>
-              )}
-            </div>
 
-            <button className="logout-btn" onClick={handleLogout}>
-              LOGOUT
-            </button>
-          </>
+                <div className="profile-identity-card">
+                  <h2 className="profile-identity-name">{profile.name}</h2>
+                  <span className="profile-role-badge">
+                    {(profile.role || 'customer').toUpperCase()}
+                  </span>
+
+                  <div className="profile-quick-links">
+                    <button
+                      type="button"
+                      className="profile-quick-btn"
+                      onClick={() => navigate('/myOpenOrders')}
+                    >
+                      My Orders
+                    </button>
+                    <button
+                      type="button"
+                      className="profile-quick-btn"
+                      onClick={() => navigate('/myOpenDeliveries')}
+                    >
+                      My Deliveries
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="profile-logout-btn"
+                    onClick={handleLogout}
+                  >
+                    LOGOUT
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            {/* Right Column: Stats Grid & Recent Activity */}
+            <main className="profile-main">
+              <section className="profile-section">
+                <h3 className="profile-section-label">STATS</h3>
+                <div className="profile-stats-grid">
+                  <div className="profile-stat-card">
+                    <span className="profile-stat-label">RATING</span>
+                    <span className="profile-stat-value">
+                      ★ {profile.rating ?? '—'}
+                    </span>
+                  </div>
+                  <div className="profile-stat-card">
+                    <span className="profile-stat-label">TRUST SCORE</span>
+                    <span className="profile-stat-value">
+                      {profile.trustScore ?? 100}
+                    </span>
+                  </div>
+                  <div className="profile-stat-card">
+                    <span className="profile-stat-label">ORDERS PLACED</span>
+                    <span className="profile-stat-value">
+                      {profile.stats?.ordersPlaced ?? 0}
+                    </span>
+                  </div>
+                  <div className="profile-stat-card">
+                    <span className="profile-stat-label">DELIVERED</span>
+                    <span className="profile-stat-value">
+                      {profile.stats?.ordersDelivered ?? 0}
+                    </span>
+                  </div>
+                </div>
+
+                {profile.role === 'deliverer' && (
+                  <div className="profile-earnings-card">
+                    <span className="profile-stat-label">TOTAL EARNINGS</span>
+                    <span className="profile-earnings-value">
+                      PKR {profile.stats?.earnings ?? 0}
+                    </span>
+                  </div>
+                )}
+              </section>
+
+              <section className="profile-section">
+                <h3 className="profile-section-label">RECENT ACTIVITY</h3>
+                <div className="profile-activity-card">
+                  {profile.recentActivity && profile.recentActivity.length > 0 ? (
+                    <div className="profile-activity-list">
+                      {profile.recentActivity.map((activity) => (
+                        <div key={activity.id} className="profile-activity-item">
+                          <span className="profile-activity-dot" aria-hidden="true" />
+                          <span>{activity.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="profile-activity-empty">No recent activity yet</p>
+                  )}
+                </div>
+              </section>
+            </main>
+          </div>
         )}
       </div>
+
+      <BottomNav />
     </div>
   );
 }

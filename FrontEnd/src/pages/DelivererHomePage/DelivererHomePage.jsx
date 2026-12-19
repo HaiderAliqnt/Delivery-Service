@@ -138,13 +138,6 @@ function DelivererHomePage() {
         >
           {online ? 'Online' : 'Offline'}
         </button>
-        <button
-          type="button"
-          className="home-screen__pill-btn"
-          onClick={() => navigate('/home')}
-        >
-          Order Mode
-        </button>
       </div>
 
       <BottomNav />

@@ -51,7 +51,7 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 36px 24px 116px;
+  padding: 64px 24px 124px;
   position: relative;
   animation: figmaFadeIn 0.35s ease-out both;
 }
@@ -168,12 +168,110 @@ html, body {
 
 @media (min-width: 768px) {
   .figma-screen {
-    padding: 52px 48px 128px;
+    padding: 56px 48px 132px;
   }
 
   .figma-heading {
-    font-size: 68px;
+    font-size: 64px;
   }
+}
+
+/* Shared Responsive Panel & Grid Helpers for All Secondary Pages */
+.figma-panel {
+  width: 100%;
+  max-width: 520px;
+  background-color: #1d1d1d;
+  border-radius: 30px;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+  animation: figmaPopIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.figma-panel__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 26px;
+  color: #ffffff;
+}
+
+.figma-panel__label {
+  color: #cfcfcf;
+  font-size: 22px;
+}
+
+.figma-two-col {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (min-width: 840px) {
+  .figma-two-col {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .figma-panel {
+    max-width: 100%;
+  }
+}
+
+.figma-card-grid {
+  width: 100%;
+  max-width: 860px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .figma-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.figma-red-btn {
+  background-color: #b93333;
+  color: #ffffff;
+  font-family: var(--font-family);
+  font-size: 28px;
+  border: none;
+  border-radius: 20px;
+  height: 52px;
+  min-width: 200px;
+  padding: 0 28px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.figma-red-btn:hover {
+  background-color: #d43d3d;
+  transform: translateY(-2px);
+}
+
+.figma-red-btn:active {
+  transform: scale(0.96);
+}
+
+.figma-red-btn:disabled,
+.figma-dark-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

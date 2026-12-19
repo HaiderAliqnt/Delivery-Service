@@ -1,308 +1,184 @@
 import React, { useState, useEffect } from "react";
-
-import './DeliveredCustomerPage.css';
-
 import { useNavigate } from "react-router-dom";
-
-import NavBar from "../../components/NavBar/NavBar";
-
+import BottomNav from "../../components/BottomNav/BottomNav";
+import mascotImg from "../../assets/figma/mascot.png";
 import {
     getOrderID,
     getTime,
     getCustomerIdFromToken
 } from "../../utils/auth";
-
-import {
-    getStatus,addRating
-} from "../../api/orders";
-
-
-
+import { getStatus, addRating } from "../../api/orders";
+import "./DeliveredCustomerPage.css";
 
 function DeliveredCustomerPage() {
-
     const navigate = useNavigate();
-
     const orderId = getOrderID();
-
-    const reviewer_id =
-        getCustomerIdFromToken();
-
-    const [order, setOrder] = useState(null);
-
-    const [loading, setLoading] =
-        useState(true);
-
-    const [score, setScore] =
-        useState(0);
-
-    const [feedback, setFeedback] =
-        useState("");
-
-    const [submitting, setSubmitting] =
-        useState(false);
-
-    const [message, setMessage] =
-        useState("");
-
+    const reviewer_id = getCustomerIdFromToken();
     const time = getTime();
 
+    const [order, setOrder] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [score, setScore] = useState(0);
+    const [feedback, setFeedback] = useState("");
+    const [submitting, setSubmitting] = useState(false);
+    const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("");
 
     useEffect(() => {
-
-        if (!orderId) return;
+        if (!orderId) {
+            setLoading(false);
+            return;
+        }
 
         const fetchOrder = async () => {
-
             try {
-
-                const data =
-                    await getStatus(orderId);
-
-                const orderData =
-                    data?.order_status ?? data;
-
+                const data = await getStatus(orderId);
+                const orderData = data?.order_status ?? data;
                 setOrder(orderData);
-
                 setLoading(false);
-
             } catch (err) {
-
                 console.error(err);
-
                 setLoading(false);
             }
         };
 
         fetchOrder();
-
     }, [orderId]);
 
     const handleSubmitRating = async () => {
-
         try {
-
             if (score === 0) {
-
-                setMessage(
-                    "PLEASE SELECT A RATING"
-                );
-
+                setMessage("Please select a star rating first.");
+                setMessageType("error");
                 return;
             }
 
             setSubmitting(true);
-            console.log({
+            setMessage("");
+
+            await addRating({
                 order_id: orderId,
                 reviewer_id,
                 reviewee_id: order.deliverer_id,
                 score,
                 feedback
-                });
-
-            await addRating({
-
-                order_id: orderId,
-
-                reviewer_id,
-
-                reviewee_id:
-                    order.deliverer_id,
-
-                score,
-
-                feedback
             });
 
-            setMessage(
-                "RATING SUBMITTED"
-            );
-
+            setMessage("Rating submitted! Thank you.");
+            setMessageType("success");
             setSubmitting(false);
-
         } catch (err) {
-
             console.error(err);
-
-            setMessage(
-                "FAILED TO SUBMIT RATING"
-            );
-
+            setMessage("Failed to submit rating. Please try again.");
+            setMessageType("error");
             setSubmitting(false);
         }
     };
 
-
-
-
     const returnBackHome = () => {
-
         navigate("/home");
     };
 
-
-    if (loading) {
-
-        return <p>Loading...</p>;
-    }
-
-
-
-
-    if (!order) {
-
-        return <p>No order found....</p>;
-    }
-
-
-
-
     return (
+        <div className="figma-screen cust-delivered-screen">
+            <h1 className="figma-heading">Order Delivered!</h1>
 
-        <>
-
-            <div className="full-page-container">
-
-                <NavBar title="ORDER COMPLETE" />
-
-
-                {/* STORE */}
-
-                <div className="store-name-heading">
-
-                    {order.pickup_location}
-
+            {loading && (
+                <div className="figma-panel cust-delivered-single">
+                    <p className="cust-delivered-muted">Loading order details...</p>
                 </div>
+            )}
 
-
-                {/* STATUS */}
-
-                <div className="status-display-box">
-
-                    ORDER DELIVERED !!!
-
-                </div>
-
-
-                {/* TIME */}
-
-                <div className="icon-time-display">
-
-                    <div id="icon"></div>
-
-                    <div id="time-box">
-
-                        {time}
-
-                    </div>
-                </div>
-
-
-                {/* RATING */}
-
-                <div className="rating-stars">
-
-                    <div className="rating-section-text">
-
-                        RATE DELIVERER'S PERFORMANCE
-
-                    </div>
-
-
-                    {/* STARS */}
-
-                    <div className="rating-section-stars">
-
-                        {[1, 2, 3, 4, 5].map((star) => (
-
-                            <span
-                                key={star}
-
-                                onClick={() =>
-                                    setScore(star)
-                                }
-
-                                style={{
-                                    cursor: "pointer",
-                                    fontSize: "2rem",
-                                    color:
-                                        star <= score
-                                            ? "gold"
-                                            : "gray"
-                                }}
-                            >
-                                ★
-                            </span>
-                        ))}
-
-                    </div>
-
-
-                    {/* FEEDBACK */}
-
-                    <textarea
-                        className="feedback-box"
-
-                        placeholder="OPTIONAL FEEDBACK"
-
-                        value={feedback}
-
-                        onChange={(e) =>
-                            setFeedback(
-                                e.target.value
-                            )
-                        }
-                    />
-
-
-                    {/* SUBMIT */}
-
+            {!loading && !order && (
+                <div className="figma-panel cust-delivered-single">
+                    <p className="cust-delivered-muted">No delivered order found.</p>
                     <button
-                        className="submit-rating-button"
-
-                        onClick={
-                            handleSubmitRating
-                        }
-
-                        disabled={submitting}
-                    >
-                        {submitting
-                            ? "SUBMITTING..."
-                            : "SUBMIT RATING"}
-                    </button>
-
-
-                    {/* MESSAGE */}
-
-                    {message && (
-
-                        <p className="rating-message">
-
-                            {message}
-
-                        </p>
-                    )}
-
-                </div>
-
-
-                {/* HOME BUTTON */}
-
-                <div className="navigate-home-button">
-
-                    <button
-                        id="navigate-home"
-
+                        type="button"
+                        className="figma-red-btn"
                         onClick={returnBackHome}
                     >
-                        ORDER AGAIN
+                        Order Again
                     </button>
-
                 </div>
+            )}
 
-            </div>
+            {!loading && order && (
+                <div className="figma-two-col cust-delivered-grid">
+                    {/* Left Panel: Order Summary */}
+                    <div className="figma-panel cust-summary-panel">
+                        <img
+                            src={mascotImg}
+                            alt="GIKIGo Mascot"
+                            className="cust-delivered-mascot"
+                        />
 
-        </>
+                        <span className="cust-delivered-badge">ORDER COMPLETE</span>
+
+                        <h2 className="cust-store-name">
+                            {order.pickup_location || "Campus Store"}
+                        </h2>
+
+                        <div className="cust-time-card">
+                            <span className="cust-time-label">DELIVERY TIME</span>
+                            <span className="cust-time-value">{time || "Completed"}</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            className="figma-dark-btn cust-order-again-btn"
+                            onClick={returnBackHome}
+                        >
+                            Order Again
+                        </button>
+                    </div>
+
+                    {/* Right Panel: Rate Deliverer */}
+                    <div className="figma-panel cust-rating-panel">
+                        <span className="cust-section-eyebrow">FEEDBACK</span>
+                        <h2 className="cust-rating-title">Rate Your Deliverer</h2>
+
+                        <div className="cust-stars-row" role="radiogroup" aria-label="Deliverer rating">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <button
+                                    key={star}
+                                    type="button"
+                                    className={`cust-star-btn${star <= score ? " cust-star-btn--active" : ""}`}
+                                    onClick={() => setScore(star)}
+                                    aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
+                                >
+                                    ★
+                                </button>
+                            ))}
+                        </div>
+
+                        <textarea
+                            className="cust-feedback-input"
+                            placeholder="Optional feedback for your deliverer..."
+                            value={feedback}
+                            onChange={(e) => setFeedback(e.target.value)}
+                            rows={4}
+                        />
+
+                        <button
+                            type="button"
+                            className="figma-red-btn cust-submit-btn"
+                            onClick={handleSubmitRating}
+                            disabled={submitting}
+                        >
+                            {submitting ? "Submitting..." : "Submit Rating"}
+                        </button>
+
+                        {message && (
+                            <p className={`cust-rating-msg cust-rating-msg--${messageType}`}>
+                                {message}
+                            </p>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            <BottomNav />
+        </div>
     );
 }
 

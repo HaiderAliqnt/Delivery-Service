@@ -1,17 +1,158 @@
-.page-content {
-  padding: 24px;
+.npc-screen {
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 64px;
+  padding-bottom: 132px;
 }
 
-.npc-list {
+.npc-header {
+  width: 100%;
+  max-width: 960px;
+  text-align: center;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 8px;
-  margin-top: 16px;
 }
 
-.muted-text {
-  color: var(--text-muted);
+.npc-subtitle {
+  margin: 0;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.npc-content {
+  width: 100%;
+  max-width: 960px;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.npc-empty-card {
+  width: 100%;
+  max-width: 520px;
+  align-items: center;
   text-align: center;
-  margin-top: 32px;
-  font-size: 1.5rem;
+  padding: 36px 28px;
+  gap: 8px;
+}
+
+.npc-empty-text {
+  margin: 0;
+  font-size: 26px;
+  color: #ffffff;
+}
+
+.npc-empty-sub {
+  margin: 0;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.npc-error-text {
+  margin: 0;
+  font-size: 22px;
+  color: #fca5a5;
+}
+
+.npc-grid {
+  width: 100%;
+}
+
+.npc-card {
+  padding: 22px 24px;
+  gap: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.npc-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 40px rgba(0, 0, 0, 0.45);
+}
+
+.npc-card__top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.npc-avatar-wrap {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.npc-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: #151515;
+}
+
+.npc-online-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #34d399;
+  border: 2px solid #1d1d1d;
+  animation: figmaPulseDot 2s ease-in-out infinite;
+}
+
+.npc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.npc-name {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 400;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.npc-location {
+  margin: 0;
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.npc-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.npc-status-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.npc-rating-pill {
+  font-size: 22px;
+  color: #facc15;
+}
+
+@media (min-width: 768px) {
+  .npc-screen {
+    padding-top: 36px;
+  }
 }

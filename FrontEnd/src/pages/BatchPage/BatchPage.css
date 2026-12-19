@@ -1,22 +1,81 @@
-.batch-stop {
+.batch-screen__title {
+  margin-bottom: 32px;
+}
+
+.batch-status-pill {
+  background-color: #b93333;
+  color: #ffffff;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 20px;
+  text-transform: uppercase;
+}
+
+.batch-actions {
+  margin-top: 12px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.batch-note {
+  margin: 0;
+  color: #d9d9d9;
+  font-size: 20px;
+  text-align: center;
+}
+
+.batch-stops-title {
+  margin: 0 0 8px;
+  font-size: 32px;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.batch-stops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.batch-stop-card {
+  background-color: #292929;
+  border-radius: 20px;
+  padding: 14px 18px;
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  background: var(--bg-card, #2d0a0a);
-  border: 2px solid var(--border, #8b0000);
-  color: var(--text-primary, #f5f5f5);
+  gap: 12px;
 }
 
-.batch-stop__status {
-  color: var(--text-muted, #a08080);
-  text-transform: uppercase;
-  font-size: 0.8em;
+.batch-stop-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.batch-stop__btn {
-  width: 100%;
+.batch-stop-card__hostel {
+  font-size: 24px;
+  color: #ffffff;
+}
+
+.batch-stop-card__sub {
+  font-size: 18px;
+  color: #cfcfcf;
+}
+
+.batch-stop-card__btn {
+  background-color: #27ae60;
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 8px 16px;
+  font-family: var(--font-family);
+  font-size: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.batch-stop-card__btn:hover {
+  background-color: #2ecc71;
 }

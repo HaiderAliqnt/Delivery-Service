@@ -1,74 +1,157 @@
-.delivery-details-card {
-  background-color: var(--bg-card);
-  border: 2px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 24px;
+.deliv-order-screen {
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 64px;
+  padding-bottom: 132px;
 }
 
-.detail-row {
-  margin: 0 0 8px 0;
-  color: var(--text-primary);
-  font-size: 1.2rem;
-}
-
-.detail-row:last-child {
-  margin-bottom: 0;
-}
-
-.detail-label {
-  color: var(--text-muted);
-}
-
-.items-list {
-  background-color: var(--bg-card);
-  border: 2px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 24px;
-}
-
-.item-row {
-  color: var(--text-primary);
-  font-size: 1.2rem;
-  margin-bottom: 8px;
-}
-
-.item-row:last-child {
-  margin-bottom: 0;
-}
-
-.status-indicator {
-  font-size: 1.5rem;
-  color: var(--text-primary);
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-.highlight-status {
-  color: var(--accent);
-}
-
-.action-btn {
+.deliv-order-header {
   width: 100%;
-  padding: 16px;
-  background-color: var(--accent);
-  color: var(--text-primary);
-  border: 2px solid var(--border);
-  border-radius: 4px;
-  font-family: inherit;
-  font-size: 1.5rem;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  text-transform: uppercase;
+  max-width: 960px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
-.action-btn:hover:not(.disabled) {
-  background-color: var(--accent-hover);
+.deliv-order-sub {
+  margin: 0;
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.8);
 }
 
-.action-btn.disabled {
-  background-color: var(--bg-card);
-  color: var(--text-muted);
+.deliv-order-error {
+  width: 100%;
+  max-width: 960px;
+  margin-top: 16px;
+  padding: 16px 22px;
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fca5a5;
+  font-size: 20px;
+  text-align: center;
+}
+
+.deliv-order-error p,
+.deliv-order-loading p {
+  margin: 0;
+}
+
+.deliv-order-loading {
+  width: 100%;
+  max-width: 480px;
+  margin-top: 24px;
+  text-align: center;
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.deliv-order-grid {
+  margin-top: 24px;
+  align-items: start;
+}
+
+.deliv-details-panel,
+.deliv-items-panel {
+  padding: 28px 26px;
+  gap: 20px;
+}
+
+.deliv-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.deliv-eyebrow {
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.deliv-status-badge {
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.deliv-status-badge--claimed,
+.deliv-status-badge--picked_up {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+.deliv-status-badge--delivered {
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+
+.deliv-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.deliv-info-val {
+  font-size: 22px;
+  color: #ffffff;
+  text-align: right;
+  word-break: break-word;
+}
+
+.deliv-action-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.deliv-action-btn:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
+  transform: none;
+}
+
+.deliv-items-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deliv-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #151515;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 22px;
+  color: #ffffff;
+}
+
+.deliv-item-bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b93333;
+  flex-shrink: 0;
+}
+
+.deliv-empty-items {
+  margin: 0;
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (min-width: 768px) {
+  .deliv-order-screen {
+    padding-top: 36px;
+  }
 }

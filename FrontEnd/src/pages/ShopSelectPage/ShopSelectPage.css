@@ -1,40 +1,41 @@
-/* ShopSelectPage — matches outside_giki.jpg Figma */
-
-.shop-select-content {
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  flex: 1;
-  gap: 24px;
+.shop-select-screen__title {
+  margin-bottom: 36px;
 }
 
-.shop-card-container {
-  background-color: var(--bg-card);
-  border-radius: 15px;
-  padding: 24px 16px;
+.shop-tile-card {
+  background-color: #1d1d1d;
+  border: none;
+  border-radius: 36px;
+  padding: 28px 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.shop-button {
-  width: 100%;
-  height: 56px;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  border: 2px solid var(--bg-card);
-  border-radius: 10px;
-  font-family: var(--font-family);
-  font-size: 2rem;
-  text-transform: uppercase;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   cursor: pointer;
-  transition: opacity 0.2s;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+  animation: figmaPopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
 }
 
-.shop-button:hover {
-  opacity: 0.8;
+.shop-tile-card:hover {
+  background-color: #272727;
+  transform: translateY(-4px) scale(1.02);
 }
 
-.shop-button:active {
-  transform: scale(0.98);
+.shop-tile-card:active {
+  transform: scale(0.97);
+}
+
+.shop-tile-card__img {
+  width: 96px;
+  height: 112px;
+  object-fit: contain;
+}
+
+.shop-tile-card__label {
+  font-family: var(--font-family);
+  font-size: 36px;
+  color: #ffffff;
+  line-height: 1;
 }
